@@ -6,14 +6,26 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <title>Arthur Remote</title>
-  <meta http-equiv="refresh" content="0;url=https://proposed-intimate-discharge-dsl.trycloudflare.com/?code=6528" />
 </head>
 <body style="background:#05080f;color:#fff;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;">
   <div style="text-align:center;">
     <h2>Arthur Remote</h2>
-    <p>Conectando ao seu computador...</p>
-    <a href="https://proposed-intimate-discharge-dsl.trycloudflare.com/?code=6528" style="color:#60a5fa;">Clique aqui se não redirecionar</a>
+    <p id="msg">Localizando túnel ativo...</p>
   </div>
-  <script>location.replace("https://proposed-intimate-discharge-dsl.trycloudflare.com/?code=6528");</script>
+  <script>
+    fetch('https://api.github.com/repos/valadares0/arthur-remote-portal/contents/url.json?t=' + Date.now(), { cache: 'no-store' })
+      .then((r) => r.json())
+      .then((d) => {
+        const info = JSON.parse(atob(d.content.replace(/\n/g, '')));
+        if (info && info.url) {
+          location.replace(info.url);
+        } else {
+          document.getElementById('msg').textContent = 'Nenhum túnel ativo encontrado.';
+        }
+      })
+      .catch(() => {
+        location.replace("https://meat-refused-jackie-hartford.trycloudflare.com/?code=6528");
+      });
+  </script>
 </body>
 </html>
