@@ -463,9 +463,17 @@
 
     /* Recent PC Cards */
     .recent-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (max-width: 599px) {
+      .recent-list {
+        grid-template-columns: 1fr;
+      }
+    }
+    .recent-list .empty-state {
+      grid-column: 1 / -1;
     }
     .pc-card {
       background: var(--card);
@@ -473,9 +481,11 @@
       border-radius: 18px;
       padding: 13px 14px;
       display: flex;
-      align-items: center;
+      flex-direction: column;
+      align-items: stretch;
       justify-content: space-between;
       gap: 10px;
+      min-width: 0;
       transition: border-color 0.15s ease, transform 0.12s ease, background 0.15s ease;
       cursor: pointer;
     }
@@ -545,6 +555,7 @@
     .pc-actions {
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 6px;
       flex-shrink: 0;
     }
@@ -557,6 +568,8 @@
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
+      flex: 1;
+      text-align: center;
     }
     .pc-remove-btn {
       width: 28px;
@@ -625,6 +638,71 @@
       justify-content: space-between;
       gap: 10px;
       font-size: 12px;
+    }
+
+    /* Dual Share / Mirror Card */
+    #mirrorCard {
+      display: none;
+    }
+    .mirror-code-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: var(--card);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      padding: 14px 16px;
+      margin: 4px 0 12px;
+    }
+    .mirror-code-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+    .mirror-code-value {
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: 0.24em;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+    }
+    .mirror-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .mirror-notice {
+      display: none;
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      border: 1px solid rgba(180, 83, 9, 0.28);
+      background: rgba(251, 191, 36, 0.14);
+      color: #92400e;
+    }
+    .mirror-notice.error {
+      border-color: rgba(220, 38, 38, 0.3);
+      background: var(--danger-bg);
+      color: #991b1b;
+    }
+    .btn-dark.mirror-stop {
+      background: #DC2626;
+      color: #FFFFFF;
     }
 
     /* ================= AUTH SCREEN ================= */
@@ -1762,6 +1840,23 @@
       color: var(--accent);
       border: 1px solid var(--border);
     }
+    [data-theme="dark"] .mirror-code-value {
+      color: #E4F936;
+    }
+    [data-theme="dark"] .mirror-notice {
+      background: rgba(251, 191, 36, 0.12);
+      border-color: rgba(251, 191, 36, 0.34);
+      color: #FDE68A;
+    }
+    [data-theme="dark"] .mirror-notice.error {
+      background: rgba(220, 38, 38, 0.16);
+      border-color: rgba(248, 113, 113, 0.35);
+      color: #FCA5A5;
+    }
+    [data-theme="dark"] .btn-dark.mirror-stop {
+      background: #DC2626;
+      color: #FFFFFF;
+    }
 
     [data-theme="dark"] #codeInput,
     [data-theme="dark"] #pwdInput,
@@ -1924,6 +2019,7 @@
         <nav class="header-pills">
           <button class="h-pill active" onclick="showHome()">Computadores</button>
           <button class="h-pill" onclick="openTools('explore')">Arquivos</button>
+          <button type="button" class="h-pill" id="mirrorNavBtn" onclick="toggleMirrorCard()">📡 Espelhar</button>
           <button class="h-pill" onclick="refreshTunnelManual()">↻ Atualizar</button>
           <button type="button" class="h-pill theme-toggle-btn" onclick="toggleTheme()" aria-label="Alternar tema">🌙 Escuro</button>
         </nav>
@@ -2002,6 +2098,28 @@
             <button class="btn-accent" id="shortcutConnectBtn">Entrar →</button>
           </div>
         </div>
+      </div>
+
+      <div id="mirrorCard" class="bento-card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">📡 Espelhar este dispositivo</h2>
+            <p class="card-sub">Compartilhe a tela deste navegador com outro aparelho pelo código abaixo</p>
+          </div>
+          <button type="button" class="btn-refresh" onclick="toggleMirrorCard()">Fechar</button>
+        </div>
+        <div class="mirror-code-box">
+          <div>
+            <div class="mirror-code-label">Código deste dispositivo</div>
+            <div class="mirror-code-value" id="ownCodeDisplay">----</div>
+          </div>
+          <div class="mirror-status-pill">
+            <span class="status-dot" id="mirrorStatusDot"></span>
+            <span id="mirrorStatusText">Pronto para espelhar</span>
+          </div>
+        </div>
+        <button type="button" class="btn-dark" id="mirrorToggleBtn" style="width:100%;" onclick="toggleScreenMirror()">Iniciar Espelhamento de Tela</button>
+        <div class="mirror-notice" id="mirrorNotice" role="status"></div>
       </div>
     </main>
   </section>
@@ -2340,6 +2458,26 @@
       localStorage.setItem('arthur_device_id', deviceId);
     }
 
+    function getOrCreateOwnCode() {
+      try {
+        const stored = String(localStorage.getItem('arthur_own_code') || '').replace(/\D/g, '');
+        if (/^\d{4}$/.test(stored)) return stored;
+      } catch {}
+      let generated = '';
+      if (window.crypto && crypto.getRandomValues) {
+        const buf = new Uint32Array(1);
+        crypto.getRandomValues(buf);
+        generated = String(1000 + (buf[0] % 9000));
+      } else {
+        generated = String(Math.floor(1000 + Math.random() * 9000));
+      }
+      try { localStorage.setItem('arthur_own_code', generated); } catch {}
+      return generated;
+    }
+    const ownDeviceCode = getOrCreateOwnCode();
+    const ownCodeEl = document.getElementById('ownCodeDisplay');
+    if (ownCodeEl) ownCodeEl.textContent = ownDeviceCode;
+
     function getSavedPcs() {
       try { return JSON.parse(localStorage.getItem('arthur_saved_pcs') || '[]'); } catch { return []; }
     }
@@ -2389,17 +2527,24 @@
       const shortcut = document.getElementById('activePcShortcut');
       const hubBadge = document.getElementById('hubTunnelBadge');
 
-      savedCount.textContent = String(getSavedPcs().length);
+      const savedPcs = getSavedPcs();
+      savedCount.textContent = String(savedPcs.length);
+
+      const activeCode = activeTunnelInfo?.machineCode ? String(activeTunnelInfo.machineCode).trim() : '';
+      const activeSaved = activeCode ? savedPcs.find((p) => String(p.code) === activeCode) : null;
+      const activeLabel = activeSaved
+        ? (activeSaved.name || activeTunnelInfo?.machineName || `PC ${activeCode}`)
+        : '';
 
       dot.classList.remove('online', 'offline');
       if (tunnelStatus === 'online') {
         dot.classList.add('online');
         statusText.textContent = 'Online';
-        subtitle.textContent = activeTunnelInfo?.machineName
-          ? `Túnel ativo • ${activeTunnelInfo.machineName}`
+        subtitle.textContent = activeLabel
+          ? `Túnel ativo • ${activeLabel}`
           : 'Túnel ativo e pronto';
-        hubBadge.textContent = activeTunnelInfo?.machineName
-          ? `Online • ${activeTunnelInfo.machineName}`
+        hubBadge.textContent = activeLabel
+          ? `Online • ${activeLabel}`
           : 'Online';
         alertCard.style.display = 'none';
       } else if (tunnelStatus === 'offline') {
@@ -2415,15 +2560,12 @@
         alertCard.style.display = 'none';
       }
 
-      if (activeTunnelInfo && (activeTunnelInfo.machineName || activeTunnelInfo.machineCode)) {
-        const label = activeTunnelInfo.machineName || `PC ${activeTunnelInfo.machineCode}`;
-        activePcText.textContent = activeTunnelInfo.machineCode
-          ? `${label} (${activeTunnelInfo.machineCode})`
-          : label;
-        if (activeTunnelInfo.machineCode && tunnelStatus === 'online') {
-          document.getElementById('shortcutPcName').textContent = label;
-          document.getElementById('shortcutPcCode').textContent = `Código ${activeTunnelInfo.machineCode}`;
-          document.getElementById('shortcutConnectBtn').onclick = () => connectToMachine(activeTunnelInfo.machineCode);
+      if (activeSaved && activeCode) {
+        activePcText.textContent = `${activeLabel} (${activeCode})`;
+        if (tunnelStatus === 'online') {
+          document.getElementById('shortcutPcName').textContent = activeLabel;
+          document.getElementById('shortcutPcCode').textContent = `Código ${activeCode}`;
+          document.getElementById('shortcutConnectBtn').onclick = () => connectToMachine(activeCode);
           shortcut.style.display = 'flex';
         } else {
           shortcut.style.display = 'none';
@@ -2463,7 +2605,7 @@
           activeTunnelInfo = chosen;
 
           try {
-            const ping = await fetchWithTimeout(apiUrl('/health'), { cache: 'no-store' }, 4000);
+            const ping = await fetchWithTimeout(apiUrl('/health'), { cache: 'no-store' }, 6000);
             tunnelStatus = ping.ok ? 'online' : 'offline';
           } catch {
             tunnelStatus = 'offline';
@@ -2473,7 +2615,7 @@
           WS_BASE = `${location.protocol === 'https:' ? 'wss:' : 'ws:'}//${location.host}`;
           let ok = false;
           try {
-            const infoRes = await fetchWithTimeout(apiUrl('/info'), { cache: 'no-store' }, 4000);
+            const infoRes = await fetchWithTimeout(apiUrl('/info'), { cache: 'no-store' }, 6000);
             if (infoRes.ok) {
               const info = await infoRes.json();
               activeTunnelInfo = info;
@@ -2482,7 +2624,7 @@
           } catch {}
           if (!ok) {
             try {
-              const healthRes = await fetchWithTimeout(apiUrl('/health'), { cache: 'no-store' }, 4000);
+              const healthRes = await fetchWithTimeout(apiUrl('/health'), { cache: 'no-store' }, 6000);
               ok = healthRes.ok;
             } catch {}
           }
@@ -2514,12 +2656,226 @@
       }
     }
 
+    /* ================= DUAL SHARE / SCREEN MIRROR ================= */
+    let mirrorActive = false;
+    let mirrorStream = null;
+    let mirrorWs = null;
+    let mirrorFrameTimer = null;
+    let mirrorVideoEl = null;
+    let mirrorCanvasEl = null;
+
+    function setMirrorStatus(text, state = '') {
+      const dot = document.getElementById('mirrorStatusDot');
+      const txt = document.getElementById('mirrorStatusText');
+      if (dot) {
+        dot.classList.remove('online', 'offline');
+        if (state === 'online' || state === 'offline') dot.classList.add(state);
+      }
+      if (txt) txt.textContent = text;
+    }
+
+    function showMirrorNotice(message, variant = 'warn') {
+      const box = document.getElementById('mirrorNotice');
+      if (!box) return;
+      if (!message) {
+        box.style.display = 'none';
+        box.textContent = '';
+        box.classList.remove('error');
+        return;
+      }
+      box.textContent = message;
+      box.classList.toggle('error', variant === 'error');
+      box.style.display = 'block';
+    }
+
+    function toggleMirrorCard() {
+      const card = document.getElementById('mirrorCard');
+      const navBtn = document.getElementById('mirrorNavBtn');
+      if (!card) return;
+      const open = card.style.display !== 'block';
+      card.style.display = open ? 'block' : 'none';
+      if (navBtn) navBtn.classList.toggle('active', open || mirrorActive);
+      if (open) {
+        const ownEl = document.getElementById('ownCodeDisplay');
+        if (ownEl) ownEl.textContent = ownDeviceCode;
+        card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+
+    function stopScreenMirror(statusText = 'Pronto para espelhar', statusState = '') {
+      if (mirrorFrameTimer) {
+        clearInterval(mirrorFrameTimer);
+        mirrorFrameTimer = null;
+      }
+      if (mirrorWs) {
+        try {
+          mirrorWs.onopen = null;
+          mirrorWs.onclose = null;
+          mirrorWs.onerror = null;
+          mirrorWs.onmessage = null;
+          mirrorWs.close(1000, 'mirror_stopped');
+        } catch {}
+        mirrorWs = null;
+      }
+      if (mirrorStream) {
+        try {
+          mirrorStream.getTracks().forEach((track) => {
+            track.onended = null;
+            track.stop();
+          });
+        } catch {}
+        mirrorStream = null;
+      }
+      if (mirrorVideoEl) {
+        try { mirrorVideoEl.srcObject = null; } catch {}
+      }
+      mirrorActive = false;
+      const btn = document.getElementById('mirrorToggleBtn');
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = 'Iniciar Espelhamento de Tela';
+        btn.classList.remove('mirror-stop');
+      }
+      const card = document.getElementById('mirrorCard');
+      const navBtn = document.getElementById('mirrorNavBtn');
+      if (navBtn) navBtn.classList.toggle('active', card && card.style.display === 'block');
+      setMirrorStatus(statusText, statusState);
+    }
+
+    async function toggleScreenMirror() {
+      if (mirrorActive) {
+        stopScreenMirror('Espelhamento encerrado', '');
+        return;
+      }
+
+      const btn = document.getElementById('mirrorToggleBtn');
+      const navBtn = document.getElementById('mirrorNavBtn');
+      const canCapture = !!(navigator.mediaDevices && typeof navigator.mediaDevices.getDisplayMedia === 'function');
+      if (!canCapture) {
+        showMirrorNotice(
+          'Este navegador mobile não permite capturar a tela de outros apps nem controlar o sistema por segurança do Android/iOS. Em navegadores desktop ou compatíveis, o espelhamento funciona direto aqui.',
+          'warn'
+        );
+        setMirrorStatus('Indisponível neste navegador', 'offline');
+        return;
+      }
+
+      showMirrorNotice('');
+      if (btn) btn.disabled = true;
+      setMirrorStatus('Solicitando permissão...', '');
+
+      let stream = null;
+      try {
+        stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
+      } catch (err) {
+        const cancelled = err && (err.name === 'NotAllowedError' || err.name === 'AbortError');
+        showMirrorNotice(
+          cancelled
+            ? 'Compartilhamento de tela cancelado.'
+            : 'Não foi possível iniciar a captura de tela neste navegador.',
+          cancelled ? 'warn' : 'error'
+        );
+        if (btn) btn.disabled = false;
+        setMirrorStatus('Pronto para espelhar', '');
+        return;
+      }
+
+      mirrorStream = stream;
+      const videoTrack = stream.getVideoTracks()[0];
+      if (videoTrack) {
+        videoTrack.onended = () => stopScreenMirror('Espelhamento encerrado', '');
+      }
+
+      setMirrorStatus('Localizando túnel...', '');
+      await resolveTunnel();
+      if (!mirrorStream) return;
+      if (!WS_BASE) {
+        showMirrorNotice('Túnel offline ou não encontrado. Verifique se o Arthur Remote está aberto e tente novamente.', 'error');
+        stopScreenMirror('Túnel offline', 'offline');
+        return;
+      }
+
+      if (!mirrorVideoEl) {
+        mirrorVideoEl = document.createElement('video');
+        mirrorVideoEl.muted = true;
+        mirrorVideoEl.playsInline = true;
+        mirrorVideoEl.autoplay = true;
+        mirrorVideoEl.style.cssText = 'position:fixed;width:2px;height:2px;opacity:0.001;pointer-events:none;bottom:0;right:0;';
+        document.body.appendChild(mirrorVideoEl);
+      }
+      if (!mirrorCanvasEl) {
+        mirrorCanvasEl = document.createElement('canvas');
+      }
+      mirrorVideoEl.srcObject = stream;
+      try { await mirrorVideoEl.play(); } catch {}
+
+      const wsUrl = `${WS_BASE}/?role=peer_host&peerCode=${encodeURIComponent(ownDeviceCode)}`;
+      const myMirrorWs = new WebSocket(wsUrl);
+      mirrorWs = myMirrorWs;
+      mirrorActive = true;
+
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = 'Parar Espelhamento';
+        btn.classList.add('mirror-stop');
+      }
+      if (navBtn) navBtn.classList.add('active');
+      setMirrorStatus(`Conectando — código ${ownDeviceCode}`, '');
+
+      myMirrorWs.onopen = () => {
+        if (mirrorWs !== myMirrorWs) return;
+        setMirrorStatus(`Espelhando — código ${ownDeviceCode}`, 'online');
+        const ctx = mirrorCanvasEl.getContext('2d');
+        mirrorFrameTimer = setInterval(() => {
+          if (!mirrorActive || !mirrorWs || mirrorWs.readyState !== 1) return;
+          if (mirrorWs.bufferedAmount > 8192) return;
+          const vw = mirrorVideoEl.videoWidth;
+          const vh = mirrorVideoEl.videoHeight;
+          if (!vw || !vh || !ctx) return;
+          const scale = vw > 720 ? 720 / vw : 1;
+          const tw = Math.max(1, Math.round(vw * scale));
+          const th = Math.max(1, Math.round(vh * scale));
+          if (mirrorCanvasEl.width !== tw || mirrorCanvasEl.height !== th) {
+            mirrorCanvasEl.width = tw;
+            mirrorCanvasEl.height = th;
+          }
+          ctx.drawImage(mirrorVideoEl, 0, 0, tw, th);
+          let frameData = mirrorCanvasEl.toDataURL('image/webp', 0.62);
+          if (!frameData.startsWith('data:image/webp')) {
+            frameData = mirrorCanvasEl.toDataURL('image/jpeg', 0.62);
+          }
+          try {
+            mirrorWs.send(JSON.stringify({
+              type: 'frame',
+              frame: frameData,
+              peerCode: ownDeviceCode,
+              width: tw,
+              height: th
+            }));
+          } catch {}
+        }, 180);
+      };
+
+      myMirrorWs.onerror = () => {
+        if (mirrorWs !== myMirrorWs) return;
+        showMirrorNotice('Falha na conexão WebSocket do espelhamento. Verifique se o túnel está online e tente novamente.', 'error');
+        stopScreenMirror('Erro na conexão', 'offline');
+      };
+
+      myMirrorWs.onclose = () => {
+        if (mirrorWs !== myMirrorWs) return;
+        if (mirrorActive) {
+          stopScreenMirror('Espelhamento desconectado', 'offline');
+        }
+      };
+    }
+
     /* ================= HOME / SPA NAVIGATION ================= */
     function renderHomeList() {
       const list = getSavedPcs();
       const container = document.getElementById('recentList');
       if (!list.length) {
-        container.innerHTML = '<div class="empty-state">Nenhum computador salvo ainda. Digite o código de 4 dígitos ao lado para começar.</div>';
+        container.innerHTML = '<div class="empty-state">Nenhum dispositivo salvo ainda. Digite o código de 4 dígitos para fazer sua primeira conexão.</div>';
         return;
       }
       container.innerHTML = list.map((p) => {
@@ -2721,18 +3077,29 @@
       document.getElementById('pwdInput').value = '';
 
       const normalizedCode = String(code || '').trim();
-      const mappedUrl = normalizedCode && portalMachines[normalizedCode] && portalMachines[normalizedCode].url
-        ? String(portalMachines[normalizedCode].url).replace(/\/+$/, '')
-        : '';
-      if (isRetry || !WS_BASE || tunnelStatus !== 'online' || (mappedUrl && mappedUrl !== API_BASE)) {
+      const mappedEntry = normalizedCode && portalMachines[normalizedCode] && portalMachines[normalizedCode].url
+        ? portalMachines[normalizedCode]
+        : null;
+      const mappedUrl = mappedEntry ? String(mappedEntry.url).replace(/\/+$/, '') : '';
+      if (mappedUrl) {
+        API_BASE = mappedUrl;
+        WS_BASE = mappedUrl.replace(/^http/i, 'ws');
+        activeTunnelInfo = mappedEntry;
+      }
+      if (isRetry || !WS_BASE || tunnelStatus !== 'online') {
         await resolveTunnel(normalizedCode);
+        if (!WS_BASE && mappedUrl) {
+          API_BASE = mappedUrl;
+          WS_BASE = mappedUrl.replace(/^http/i, 'ws');
+          activeTunnelInfo = mappedEntry;
+        }
       }
       if (document.getElementById('authScreen').style.display !== 'flex') {
         return;
       }
       if (!WS_BASE) {
         authMsg.style.color = 'var(--danger)';
-        authMsg.textContent = 'Túnel não encontrado. Volte à Home e clique em Atualizar Túnel.';
+        authMsg.textContent = 'Não foi possível localizar o túnel do computador após atualizar. Confirme se o Arthur Remote está aberto e conectado à internet, depois volte à Home e clique em Atualizar Túnel.';
         tunnelStatus = 'offline';
         updateHomeMetrics();
         return;
@@ -2762,20 +3129,25 @@
           authMsg.style.color = 'var(--muted)';
           authMsg.textContent = 'Atualizando túnel e reconectando...';
           closeActiveConnection();
-          await resolveTunnel(code);
+          await resolveTunnel(normalizedCode);
           if (document.getElementById('authScreen').style.display !== 'flex') return;
+          if (!WS_BASE && mappedUrl) {
+            API_BASE = mappedUrl;
+            WS_BASE = mappedUrl.replace(/^http/i, 'ws');
+            activeTunnelInfo = mappedEntry;
+          }
           if (WS_BASE) {
             connectToMachine(code, tokenVal, true);
           } else {
             authMsg.style.color = 'var(--danger)';
-            authMsg.textContent = 'Túnel não encontrado. Volte à Home e clique em Atualizar Túnel.';
+            authMsg.textContent = 'Não foi possível localizar o túnel do computador após atualizar. Confirme se o Arthur Remote está aberto e conectado à internet, depois volte à Home e clique em Atualizar Túnel.';
             tunnelStatus = 'offline';
             updateHomeMetrics();
           }
         } else {
           closeActiveConnection();
           authMsg.style.color = 'var(--danger)';
-          authMsg.textContent = 'Falha na conexão com o computador. Tente Atualizar Túnel.';
+          authMsg.textContent = 'O túnel não respondeu após a tentativa automática de reconexão. Verifique se o computador está ligado, com o Arthur Remote aberto e boa conexão (4G/5G/Wi-Fi), depois clique em Atualizar Túnel na Home.';
           tunnelStatus = 'offline';
           updateHomeMetrics();
         }
@@ -2791,6 +3163,10 @@
       ws.onopen = () => {
         if (ws !== myWs) return;
         clearConnectTimer();
+        if (tunnelStatus !== 'online') {
+          tunnelStatus = 'online';
+          updateHomeMetrics();
+        }
       };
 
       ws.onmessage = async (event) => {
