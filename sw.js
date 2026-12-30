@@ -1,4 +1,4 @@
-const CACHE_NAME = 'arthur-remote-shell-v2';
+const CACHE_NAME = 'arthur-remote-shell-v3';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -24,6 +24,7 @@ function isBypassRequest(request, url) {
   if (url.protocol !== 'http:' && url.protocol !== 'https:') return true;
   if (url.hostname === 'api.github.com') return true;
   if (url.hostname.endsWith('trycloudflare.com')) return true;
+  if (url.hostname.endsWith('lhr.life')) return true;
   const p = url.pathname;
   return API_PREFIXES.some((prefix) => p === prefix || p.startsWith(`${prefix}/`) || p.endsWith(prefix));
 }
