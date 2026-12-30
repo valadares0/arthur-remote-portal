@@ -4,8 +4,8 @@
   "start_url": "/arthur-remote-portal/",
   "scope": "/arthur-remote-portal/",
   "display": "standalone",
-  "background_color": "#E6E7E1",
-  "theme_color": "#3F4140",
+  "background_color": "#181B1A",
+  "theme_color": "#0D0F0E",
   "icons": [
     {
       "src": "./icon-192.png",
