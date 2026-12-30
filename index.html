@@ -229,6 +229,13 @@
       color: var(--ink);
       border-color: var(--accent);
     }
+    .h-pill.icon-only {
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      justify-content: center;
+      font-size: 16px;
+    }
 
     .header-curve-wrap {
       position: relative;
@@ -478,11 +485,11 @@
     .pc-card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 13px 14px;
+      border-radius: 16px;
+      padding: 11px 12px;
       display: flex;
-      flex-direction: column;
-      align-items: stretch;
+      flex-direction: row;
+      align-items: center;
       justify-content: space-between;
       gap: 10px;
       min-width: 0;
@@ -491,7 +498,7 @@
     }
     .pc-card:hover {
       border-color: var(--border-strong);
-      background: #efefe9;
+      background: var(--surface);
     }
     .pc-card:active {
       transform: scale(0.985);
@@ -968,10 +975,16 @@
       left: 13px;
     }
 
-    #status {
+    #topLeftHud {
       position: absolute;
       top: max(10px, env(safe-area-inset-top));
       left: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      z-index: 8;
+    }
+    #status {
       background: rgba(30, 32, 31, 0.82);
       backdrop-filter: blur(8px);
       border: 1px solid rgba(255, 255, 255, 0.14);
@@ -984,7 +997,6 @@
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      z-index: 8;
     }
     #status .s-dot {
       width: 7px;
@@ -992,6 +1004,25 @@
       border-radius: 50%;
       background: var(--accent);
       box-shadow: 0 0 6px var(--accent);
+    }
+    #screenSwitchBtn {
+      display: none;
+      align-items: center;
+      gap: 5px;
+      background: rgba(30, 32, 31, 0.86);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(228, 249, 54, 0.35);
+      padding: 5px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      cursor: pointer;
+    }
+    #screenSwitchBtn:active {
+      transform: scale(0.95);
+      background: var(--accent);
+      color: var(--ink);
     }
 
     #zoomControls {
@@ -2013,15 +2044,12 @@
           <div class="brand-circle">AR</div>
           <div style="min-width:0;">
             <div class="brand-title">Arthur Remote</div>
-            <div class="brand-sub" id="tunnelSubtitle">Localizando computador...</div>
+            <div class="brand-sub">Acesso Remoto</div>
           </div>
         </div>
         <nav class="header-pills">
-          <button class="h-pill active" onclick="showHome()">Computadores</button>
-          <button class="h-pill" onclick="openTools('explore')">Arquivos</button>
-          <button type="button" class="h-pill" id="mirrorNavBtn" onclick="toggleMirrorCard()">📡 Espelhar</button>
-          <button class="h-pill" onclick="refreshTunnelManual()">↻ Atualizar</button>
-          <button type="button" class="h-pill theme-toggle-btn" onclick="toggleTheme()" aria-label="Alternar tema">🌙 Escuro</button>
+          <button type="button" class="h-pill icon-only" id="mirrorNavBtn" onclick="toggleMirrorCard()" title="Espelhar" aria-label="Espelhar">📡</button>
+          <button type="button" class="h-pill icon-only theme-toggle-btn" onclick="toggleTheme()" title="Alternar tema" aria-label="Alternar tema">🌙</button>
         </nav>
       </div>
       <div class="header-curve-wrap">
@@ -2034,8 +2062,8 @@
     <main class="home-body">
       <div id="installBanner">
         <div class="inst-text">
-          <b>Instalar Arthur Remote como App</b>
-          Acesso rápido em tela cheia e portal sempre fixo.
+          <b>Instalar Arthur Remote</b>
+          Acesso rápido em tela cheia.
         </div>
         <div class="inst-actions">
           <button class="btn-accent" id="installAppBtn">Instalar</button>
@@ -2043,82 +2071,39 @@
         </div>
       </div>
 
-      <div class="metrics-grid">
-        <div class="metric-card">
-          <span class="metric-label">Status do Túnel</span>
-          <div class="metric-value">
-            <span class="status-dot" id="tunnelDot"></span>
-            <span id="tunnelStatusText">Verificando...</span>
-          </div>
-        </div>
-        <div class="metric-card">
-          <span class="metric-label">PCs Salvos</span>
-          <div class="metric-value" id="savedCountText">0</div>
-        </div>
-        <div class="metric-card">
-          <span class="metric-label">PC Ativo</span>
-          <div class="metric-value" id="activePcText">—</div>
-        </div>
-      </div>
-
-      <div id="tunnelAlertCard">
-        <div>
-          <div class="ta-title" id="tunnelAlertTitle">Túnel indisponível no momento</div>
-          <div class="ta-desc" id="tunnelAlertDesc">Verifique se o Arthur Remote está aberto no computador e tente atualizar.</div>
-        </div>
-        <button class="btn-refresh" onclick="refreshTunnelManual()">🔄 Atualizar Túnel</button>
-      </div>
-
       <div class="home-bento">
-        <div class="bento-card">
-          <div class="card-head">
-            <div>
-              <h2 class="card-title">Computadores Recentes</h2>
-              <p class="card-sub">Toque em um PC salvo para entrar direto</p>
-            </div>
-            <button class="btn-refresh" onclick="refreshTunnelManual()">🔄 Atualizar Túnel</button>
-          </div>
-          <div id="recentList" class="recent-list"></div>
-        </div>
-
         <div class="bento-card tinted">
           <div class="card-head">
-            <div>
-              <h2 class="card-title">Conectar por Código</h2>
-              <p class="card-sub">Informe os 4 dígitos exibidos no computador</p>
-            </div>
+            <h2 class="card-title">Conectar</h2>
           </div>
           <input type="text" id="codeInput" maxlength="4" placeholder="0000" inputmode="numeric" autocomplete="one-time-code" />
           <button class="btn-dark" style="width:100%;" onclick="connectByCode()">Conectar</button>
-          <div class="active-pc-shortcut" id="activePcShortcut">
-            <div>
-              <div style="font-weight:700;color:var(--ink);" id="shortcutPcName">PC Online</div>
-              <div style="color:var(--muted);" id="shortcutPcCode">Código ----</div>
-            </div>
-            <button class="btn-accent" id="shortcutConnectBtn">Entrar →</button>
+        </div>
+
+        <div class="bento-card">
+          <div class="card-head">
+            <h2 class="card-title">Recentes</h2>
           </div>
+          <div id="recentList" class="recent-list"></div>
         </div>
       </div>
 
       <div id="mirrorCard" class="bento-card">
         <div class="card-head">
-          <div>
-            <h2 class="card-title">📡 Espelhar este dispositivo</h2>
-            <p class="card-sub">Compartilhe a tela deste navegador com outro aparelho pelo código abaixo</p>
-          </div>
-          <button type="button" class="btn-refresh" onclick="toggleMirrorCard()">Fechar</button>
+          <h2 class="card-title">📡 Espelhar</h2>
+          <button type="button" class="circle-btn" onclick="toggleMirrorCard()" title="Fechar" aria-label="Fechar">✕</button>
         </div>
         <div class="mirror-code-box">
           <div>
-            <div class="mirror-code-label">Código deste dispositivo</div>
+            <div class="mirror-code-label">Código</div>
             <div class="mirror-code-value" id="ownCodeDisplay">----</div>
           </div>
           <div class="mirror-status-pill">
             <span class="status-dot" id="mirrorStatusDot"></span>
-            <span id="mirrorStatusText">Pronto para espelhar</span>
+            <span id="mirrorStatusText">Pronto</span>
           </div>
         </div>
-        <button type="button" class="btn-dark" id="mirrorToggleBtn" style="width:100%;" onclick="toggleScreenMirror()">Iniciar Espelhamento de Tela</button>
+        <button type="button" class="btn-dark" id="mirrorToggleBtn" style="width:100%;" onclick="toggleScreenMirror()">Iniciar Espelhamento</button>
         <div class="mirror-notice" id="mirrorNotice" role="status"></div>
       </div>
     </main>
@@ -2128,9 +2113,9 @@
   <section id="authScreen" class="shell-screen">
     <div class="auth-card">
       <div class="auth-top">
-        <button class="circle-btn" onclick="endSession()" title="Voltar à Home">←</button>
+        <button class="circle-btn" onclick="endSession()" title="Voltar">←</button>
         <div style="display:flex;align-items:center;gap:8px;">
-          <button type="button" class="auth-theme-btn theme-toggle-btn" onclick="toggleTheme()" aria-label="Alternar tema">🌙 Escuro</button>
+          <button type="button" class="auth-theme-btn theme-toggle-btn" onclick="toggleTheme()" title="Alternar tema" aria-label="Alternar tema">🌙</button>
           <div class="brand-circle" style="width:36px;height:36px;font-size:15px;">AR</div>
         </div>
       </div>
@@ -2139,7 +2124,7 @@
 
       <div id="approvalSpinner">
         <div class="spinner-ring"></div>
-        <span>Aguardando aprovação no computador...</span>
+        <span>Aguardando aprovação...</span>
       </div>
 
       <div id="attemptsPill" class="attempts-pill">
@@ -2148,10 +2133,10 @@
       </div>
 
       <div id="pwdForm" style="display:none;">
-        <input type="password" id="pwdInput" placeholder="Digite a senha de acesso" autocomplete="current-password" />
+        <input type="password" id="pwdInput" placeholder="Senha" autocomplete="current-password" />
         <label class="quick-row">
           <input type="checkbox" id="quickLoginChk" checked />
-          <span>Login rápido (conectar direto nas próximas vezes)</span>
+          <span>Login rápido</span>
         </label>
         <button class="btn-dark" style="width:100%;" onclick="sendAuth()">Conectar</button>
       </div>
@@ -2166,7 +2151,10 @@
         <img id="fallbackImg" alt="Tela remota" />
       </div>
       <div id="zoomReticle"></div>
-      <div id="status"><span class="s-dot"></span><span id="statusText">Conectado</span></div>
+      <div id="topLeftHud">
+        <div id="status"><span class="s-dot"></span><span id="statusText">Conectado</span></div>
+        <button type="button" id="screenSwitchBtn" onclick="switchRemoteScreen()" title="Trocar tela">🖥️ 1/1</button>
+      </div>
       <div id="zoomControls">
         <button type="button" onclick="adjustZoom(-0.5)" title="Reduzir zoom">−</button>
         <button type="button" id="zoomResetBtn" onclick="resetZoom()" title="Resetar zoom">1x</button>
@@ -2193,9 +2181,10 @@
     <div class="radial-item" data-ring="1" data-action="mode" data-label="👆 Alternar Touch / Touchpad">👆</div>
     <div class="radial-item" data-ring="1" data-action="tools" data-label="📁 Arquivos & Clipboard">📁</div>
     <div class="radial-item" data-ring="2" data-action="force" data-label="🔄 Forçar Imagem">🔄</div>
-    <div class="radial-item" data-ring="2" data-action="quality" data-label="⚡ Trocar Qualidade">⚡</div>
+    <div class="radial-item" data-ring="2" data-action="quality" data-label="⚡ Qualidade">⚡</div>
+    <div class="radial-item" data-ring="2" data-action="screen" data-label="🖥️ Trocar Tela">🖥️</div>
     <div class="radial-item" data-ring="2" data-action="zoom" data-label="🔍 Resetar Zoom">🔍</div>
-    <div class="radial-item" data-ring="2" data-action="home" data-label="🚪 Encerrar (Home)">🚪</div>
+    <div class="radial-item" data-ring="2" data-action="home" data-label="🚪 Sair">🚪</div>
   </div>
 
   <div id="kbdBar">
@@ -2266,7 +2255,7 @@
           </div>
         </div>
         <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
-          <button type="button" class="h-pill theme-toggle-btn" onclick="toggleTheme()" aria-label="Alternar tema">🌙 Escuro</button>
+          <button type="button" class="h-pill icon-only theme-toggle-btn" onclick="toggleTheme()" title="Alternar tema" aria-label="Alternar tema">🌙</button>
           <button class="circle-btn dark" onclick="closeTools()" title="Fechar">✕</button>
         </div>
       </div>
@@ -2365,7 +2354,7 @@
       const meta = document.querySelector('meta[name="theme-color"]');
       if (meta) meta.setAttribute('content', next === 'dark' ? '#0D0F0E' : '#3F4140');
       document.querySelectorAll('.theme-toggle-btn').forEach((btn) => {
-        btn.textContent = next === 'dark' ? '🌙 Escuro' : '☀️ Claro';
+        btn.textContent = next === 'dark' ? '🌙' : '☀️';
         btn.setAttribute('title', next === 'dark' ? 'Mudar para modo claro' : 'Mudar para modo escuro');
       });
       try { localStorage.setItem('arthur_theme', next); } catch {}
@@ -2518,61 +2507,14 @@
     }
 
     function updateHomeMetrics() {
-      const dot = document.getElementById('tunnelDot');
-      const statusText = document.getElementById('tunnelStatusText');
-      const subtitle = document.getElementById('tunnelSubtitle');
-      const savedCount = document.getElementById('savedCountText');
-      const activePcText = document.getElementById('activePcText');
-      const alertCard = document.getElementById('tunnelAlertCard');
-      const shortcut = document.getElementById('activePcShortcut');
       const hubBadge = document.getElementById('hubTunnelBadge');
-
-      const savedPcs = getSavedPcs();
-      savedCount.textContent = String(savedPcs.length);
-
-      const activeCode = activeTunnelInfo?.machineCode ? String(activeTunnelInfo.machineCode).trim() : '';
-      const activeSaved = activeCode ? savedPcs.find((p) => String(p.code) === activeCode) : null;
-      const activeLabel = activeSaved
-        ? (activeSaved.name || activeTunnelInfo?.machineName || `PC ${activeCode}`)
-        : '';
-
-      dot.classList.remove('online', 'offline');
+      if (!hubBadge) return;
       if (tunnelStatus === 'online') {
-        dot.classList.add('online');
-        statusText.textContent = 'Online';
-        subtitle.textContent = activeLabel
-          ? `Túnel ativo • ${activeLabel}`
-          : 'Túnel ativo e pronto';
-        hubBadge.textContent = activeLabel
-          ? `Online • ${activeLabel}`
-          : 'Online';
-        alertCard.style.display = 'none';
+        hubBadge.textContent = currentMachine?.name ? `Online • ${currentMachine.name}` : 'Online';
       } else if (tunnelStatus === 'offline') {
-        dot.classList.add('offline');
-        statusText.textContent = 'Offline';
-        subtitle.textContent = 'Computador desconectado';
-        hubBadge.textContent = 'Offline / Desligado';
-        alertCard.style.display = 'flex';
+        hubBadge.textContent = 'Offline';
       } else {
-        statusText.textContent = 'Verificando...';
-        subtitle.textContent = 'Localizando túnel...';
-        hubBadge.textContent = 'Verificando...';
-        alertCard.style.display = 'none';
-      }
-
-      if (activeSaved && activeCode) {
-        activePcText.textContent = `${activeLabel} (${activeCode})`;
-        if (tunnelStatus === 'online') {
-          document.getElementById('shortcutPcName').textContent = activeLabel;
-          document.getElementById('shortcutPcCode').textContent = `Código ${activeCode}`;
-          document.getElementById('shortcutConnectBtn').onclick = () => connectToMachine(activeCode);
-          shortcut.style.display = 'flex';
-        } else {
-          shortcut.style.display = 'none';
-        }
-      } else {
-        activePcText.textContent = '—';
-        shortcut.style.display = 'none';
+        hubBadge.textContent = 'Conectando...';
       }
     }
 
@@ -2632,13 +2574,6 @@
         }
       } catch {
         tunnelStatus = 'offline';
-        document.getElementById('tunnelAlertTitle').textContent = 'Não foi possível localizar o túnel';
-        document.getElementById('tunnelAlertDesc').textContent = 'Confirme se o Arthur Remote está aberto no computador e conectado à internet.';
-      }
-
-      if (tunnelStatus === 'offline') {
-        document.getElementById('tunnelAlertTitle').textContent = 'Computador Offline ou Desligado';
-        document.getElementById('tunnelAlertDesc').textContent = 'O túnel não respondeu ao ping rápido. Abra o app no Mac/PC e clique em Atualizar Túnel.';
       }
 
       tunnelResolvedOnce = true;
@@ -2875,13 +2810,13 @@
       const list = getSavedPcs();
       const container = document.getElementById('recentList');
       if (!list.length) {
-        container.innerHTML = '<div class="empty-state">Nenhum dispositivo salvo ainda. Digite o código de 4 dígitos para fazer sua primeira conexão.</div>';
+        container.innerHTML = '<div class="empty-state">Nenhum dispositivo salvo</div>';
         return;
       }
       container.innerHTML = list.map((p) => {
         const safeName = escapeHtml(p.name || `PC ${p.code}`);
         const safeCode = escapeHtml(p.code);
-        const quickBadge = p.quick ? '<span class="badge-lime">⚡ Login rápido</span>' : '';
+        const quickIcon = p.quick ? '<span title="Login rápido" style="color:var(--accent);font-size:12px;">⚡</span>' : '';
         return `
           <div class="pc-card" data-code="${safeCode}">
             <div class="pc-info">
@@ -2889,15 +2824,12 @@
               <div class="pc-meta">
                 <div class="pc-name">${safeName}</div>
                 <div class="pc-sub">
-                  <span>Código: <b>${safeCode}</b></span>
-                  ${quickBadge}
+                  <span><b>${safeCode}</b></span>
+                  ${quickIcon}
                 </div>
               </div>
             </div>
-            <div class="pc-actions">
-              <button type="button" class="pc-enter-btn">Entrar →</button>
-              <button type="button" class="pc-remove-btn" title="Remover" data-remove="${safeCode}">×</button>
-            </div>
+            <button type="button" class="pc-remove-btn" title="Remover" data-remove="${safeCode}">×</button>
           </div>
         `;
       }).join('');
@@ -2913,6 +2845,9 @@
 
     function showHome() {
       document.body.classList.remove('remote-active');
+      remoteScreens = [];
+      activeScreenIndex = 0;
+      updateScreenSwitchUI();
       document.getElementById('appWrap').style.display = 'none';
       document.getElementById('fabBtn').style.display = 'none';
       document.getElementById('radialMenu').style.display = 'none';
@@ -3189,17 +3124,22 @@
         } else if (msg.type === 'auth_required') {
           if (msg.screenWidth) remoteScreenW = Number(msg.screenWidth) || 1440;
           if (msg.screenHeight) remoteScreenH = Number(msg.screenHeight) || 900;
+          if (Array.isArray(msg.screens)) {
+            remoteScreens = msg.screens;
+            activeScreenIndex = Number(msg.activeIndex ?? msg.activeScreenIndex ?? 0);
+            updateScreenSwitchUI();
+          }
           currentMachine = { code: msg.machineCode || code, name: msg.machineName || `PC ${code}` };
           document.getElementById('authTitle').textContent = currentMachine.name;
           document.getElementById('approvalSpinner').style.display = 'none';
           const saved = getSavedPcs().find((p) => p.code === currentMachine.code);
           if (msg.required && saved && saved.quick && saved.pwd) {
             lastEnteredPwd = saved.pwd;
-            authMsg.textContent = 'Autenticando com login rápido...';
+            authMsg.textContent = 'Autenticando...';
             ws.send(JSON.stringify({ type: 'auth', password: saved.pwd, device: navigator.platform || 'Celular' }));
           } else if (msg.required) {
             authMsg.style.color = 'var(--muted)';
-            authMsg.textContent = `${currentMachine.name} (${currentMachine.code}) — Digite a senha de acesso:`;
+            authMsg.textContent = `Código ${currentMachine.code} — Senha:`;
             document.getElementById('pwdForm').style.display = 'block';
             setTimeout(() => document.getElementById('pwdInput').focus(), 100);
           } else {
@@ -3210,6 +3150,11 @@
         } else if (msg.type === 'auth_ok') {
           if (msg.screenWidth) remoteScreenW = Number(msg.screenWidth) || remoteScreenW;
           if (msg.screenHeight) remoteScreenH = Number(msg.screenHeight) || remoteScreenH;
+          if (Array.isArray(msg.screens)) {
+            remoteScreens = msg.screens;
+            activeScreenIndex = Number(msg.activeIndex ?? msg.activeScreenIndex ?? 0);
+            updateScreenSwitchUI();
+          }
           document.getElementById('approvalSpinner').style.display = 'none';
           updateAttemptsUi(null);
           const quick = document.getElementById('quickLoginChk').checked;
@@ -3217,8 +3162,16 @@
             savePc({ code: currentMachine.code, name: currentMachine.name, quick, pwd: quick ? lastEnteredPwd : '' });
           }
           authMsg.style.color = 'var(--muted)';
-          authMsg.textContent = 'Autenticado! Carregando tela...';
+          authMsg.textContent = 'Carregando tela...';
           ws.send(JSON.stringify({ type: 'viewer_ready', device: navigator.platform || 'Celular' }));
+        } else if (msg.type === 'screens_info') {
+          if (msg.screenWidth) remoteScreenW = Number(msg.screenWidth) || remoteScreenW;
+          if (msg.screenHeight) remoteScreenH = Number(msg.screenHeight) || remoteScreenH;
+          if (Array.isArray(msg.screens)) {
+            remoteScreens = msg.screens;
+            activeScreenIndex = Number(msg.activeIndex ?? msg.activeScreenIndex ?? 0);
+            updateScreenSwitchUI();
+          }
         } else if (msg.type === 'auth_fail') {
           document.getElementById('approvalSpinner').style.display = 'none';
           document.getElementById('pwdForm').style.display = 'block';
@@ -3633,6 +3586,35 @@
       }, 130);
     }
 
+    /* ================= MULTI-SCREEN SWITCH ================= */
+    let remoteScreens = [];
+    let activeScreenIndex = 0;
+
+    function updateScreenSwitchUI() {
+      const btn = document.getElementById('screenSwitchBtn');
+      if (!btn) return;
+      if (remoteScreens.length > 1) {
+        const idx = Math.max(0, Math.min(activeScreenIndex, remoteScreens.length - 1));
+        btn.textContent = `🖥️ ${idx + 1}/${remoteScreens.length}`;
+        btn.style.display = 'inline-flex';
+      } else {
+        btn.style.display = 'none';
+      }
+    }
+
+    function switchRemoteScreen() {
+      if (remoteScreens.length <= 1) {
+        showToast('Apenas 1 tela detectada', 'info', 2000);
+        return;
+      }
+      if (!ws || ws.readyState !== 1) return;
+      const nextIdx = (activeScreenIndex + 1) % remoteScreens.length;
+      activeScreenIndex = nextIdx;
+      updateScreenSwitchUI();
+      ws.send(JSON.stringify({ type: 'switch_screen', index: nextIdx }));
+      showToast(`🖥️ Tela ${nextIdx + 1}/${remoteScreens.length}`, 'info', 1800);
+    }
+
     function runRadialAction(action) {
       if (action === 'keyboard') toggleKeyboard();
       else if (action === 'pckbd') togglePcKeyboard();
@@ -3640,6 +3622,7 @@
       else if (action === 'mode') toggleMode();
       else if (action === 'force') forceVideo();
       else if (action === 'quality') cycleQuality();
+      else if (action === 'screen') switchRemoteScreen();
       else if (action === 'zoom') resetZoom();
       else if (action === 'home') endSession();
     }
