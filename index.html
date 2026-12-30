@@ -2361,6 +2361,7 @@
 
     /* ================= TUNNEL DISCOVERY (NO REDIRECT!) ================= */
     const PORTAL_URL_JSON = 'https://api.github.com/repos/valadares0/arthur-remote-portal/contents/url.json';
+    const PORTAL_URL_RAW = 'https://raw.githubusercontent.com/valadares0/arthur-remote-portal/main/url.json';
     const isGithubPages = location.hostname.endsWith('github.io');
 
     let API_BASE = isGithubPages ? '' : location.origin;
@@ -2369,6 +2370,7 @@
       : `${location.protocol === 'https:' ? 'wss:' : 'ws:'}//${location.host}`;
     let tunnelStatus = 'checking'; // 'checking' | 'online' | 'offline'
     let activeTunnelInfo = null;
+    let portalMachines = {};
     let tunnelResolvedOnce = false;
 
     function apiUrl(path) {
@@ -2432,20 +2434,33 @@
       }
     }
 
-    async function resolveTunnel() {
+    async function resolveTunnel(preferredCode = '') {
       tunnelStatus = 'checking';
       updateHomeMetrics();
 
       try {
         if (isGithubPages) {
-          const res = await fetchWithTimeout(`${PORTAL_URL_JSON}?t=${Date.now()}`, { cache: 'no-store' }, 6000);
-          if (!res.ok) throw new Error('url.json inacessível');
-          const d = await res.json();
-          const info = JSON.parse(decodeBase64Utf8(d.content || ''));
-          if (!info || !info.url) throw new Error('URL do túnel ausente');
-          API_BASE = String(info.url).replace(/\/+$/, '');
+          let info = null;
+          try {
+            const res = await fetchWithTimeout(`${PORTAL_URL_JSON}?t=${Date.now()}`, { cache: 'no-store' }, 6000);
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const d = await res.json();
+            info = JSON.parse(decodeBase64Utf8(d.content || ''));
+          } catch {
+            const rawRes = await fetchWithTimeout(`${PORTAL_URL_RAW}?t=${Date.now()}`, { cache: 'no-store' }, 6000);
+            if (!rawRes.ok) throw new Error('url.json inacessível');
+            info = await rawRes.json();
+          }
+          if (!info || (!info.url && !info.machines)) throw new Error('URL do túnel ausente');
+          portalMachines = (info.machines && typeof info.machines === 'object') ? info.machines : {};
+          const codeKey = String(preferredCode || '').trim();
+          const chosen = (codeKey && portalMachines[codeKey] && portalMachines[codeKey].url)
+            ? portalMachines[codeKey]
+            : info;
+          if (!chosen || !chosen.url) throw new Error('URL do túnel ausente');
+          API_BASE = String(chosen.url).replace(/\/+$/, '');
           WS_BASE = API_BASE.replace(/^http/i, 'ws');
-          activeTunnelInfo = info;
+          activeTunnelInfo = chosen;
 
           try {
             const ping = await fetchWithTimeout(apiUrl('/health'), { cache: 'no-store' }, 4000);
@@ -2705,8 +2720,12 @@
       document.getElementById('approvalSpinner').style.display = 'none';
       document.getElementById('pwdInput').value = '';
 
-      if (isRetry || !WS_BASE || tunnelStatus !== 'online') {
-        await resolveTunnel();
+      const normalizedCode = String(code || '').trim();
+      const mappedUrl = normalizedCode && portalMachines[normalizedCode] && portalMachines[normalizedCode].url
+        ? String(portalMachines[normalizedCode].url).replace(/\/+$/, '')
+        : '';
+      if (isRetry || !WS_BASE || tunnelStatus !== 'online' || (mappedUrl && mappedUrl !== API_BASE)) {
+        await resolveTunnel(normalizedCode);
       }
       if (document.getElementById('authScreen').style.display !== 'flex') {
         return;
@@ -2743,7 +2762,7 @@
           authMsg.style.color = 'var(--muted)';
           authMsg.textContent = 'Atualizando túnel e reconectando...';
           closeActiveConnection();
-          await resolveTunnel();
+          await resolveTunnel(code);
           if (document.getElementById('authScreen').style.display !== 'flex') return;
           if (WS_BASE) {
             connectToMachine(code, tokenVal, true);
