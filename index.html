@@ -678,6 +678,37 @@
       color: var(--ink);
       font-variant-numeric: tabular-nums;
       line-height: 1.1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: opacity 0.15s ease, transform 0.12s ease;
+    }
+    .mirror-code-value:active {
+      transform: scale(0.97);
+      opacity: 0.8;
+    }
+    .mirror-copy-hint {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0;
+      color: var(--muted);
+    }
+    .mirror-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    @media (max-width: 440px) {
+      .mirror-actions {
+        grid-template-columns: 1fr;
+      }
+    }
+    .mirror-hint {
+      margin-top: 12px;
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--muted);
     }
     .mirror-status-pill {
       display: inline-flex;
@@ -1108,7 +1139,16 @@
       color: var(--accent);
     }
 
-    /* ================= RADIAL MENU (GRAPHITE + LIME) ================= */
+    /* ================= RADIAL MENU (ORGANIC FOLDER BENTO PILL) ================= */
+    #radialBackdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 15, 0.48);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      z-index: 48;
+      display: none;
+    }
     #fabBtn {
       position: fixed;
       right: 18px;
@@ -1116,23 +1156,23 @@
       width: 54px;
       height: 54px;
       border-radius: 50%;
-      background: var(--ink);
-      color: var(--accent);
-      border: 2px solid var(--accent);
-      font-size: 22px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.58);
+      background: #1E201F;
+      color: #E4F936;
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
       z-index: 50;
       display: none;
       align-items: center;
       justify-content: center;
       touch-action: none;
       cursor: pointer;
-      transition: transform 0.15s ease, background 0.15s ease;
+      transition: transform 0.16s ease, background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
     }
     #fabBtn.open {
-      transform: scale(0.92);
-      background: var(--accent);
-      color: var(--ink);
+      transform: scale(0.92) rotate(45deg);
+      background: #E4F936;
+      color: #141615;
+      border-color: #E4F936;
     }
     #radialMenu {
       position: fixed;
@@ -1146,30 +1186,29 @@
     }
     .radial-item {
       position: absolute;
-      left: 4px;
-      top: 4px;
-      width: 46px;
-      height: 46px;
+      left: 2px;
+      top: 2px;
+      width: 50px;
+      height: 50px;
       border-radius: 50%;
-      background: var(--ink);
-      border: 1.5px solid rgba(228, 249, 54, 0.45);
-      color: #f4f5f0;
+      background: #1E201F;
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      color: #F4F5F0;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 18px;
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55);
-      transition: transform 0.14s cubic-bezier(0.2, 0.9, 0.3, 1.2), background 0.12s, border-color 0.12s, color 0.12s;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.48);
+      transition: transform 0.16s cubic-bezier(0.2, 0.9, 0.3, 1.2), background 0.12s ease, border-color 0.12s ease, color 0.12s ease, opacity 0.14s ease;
       transform: translate(0, 0) scale(0.4);
       opacity: 0;
       cursor: pointer;
     }
     #radialMenu.active .radial-item { opacity: 1; }
     .radial-item:hover, .radial-item.hovered {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: var(--ink);
-      transform: translate(var(--tx), var(--ty)) scale(1.2) !important;
+      background: #E4F936;
+      border-color: #E4F936;
+      color: #141615;
+      transform: translate(var(--tx), var(--ty)) scale(1.18) !important;
       z-index: 52;
     }
     .radial-item[data-action="cancel"] {
@@ -1178,22 +1217,23 @@
       color: #fff;
     }
     .radial-item[data-action="home"] {
-      border-color: rgba(239, 68, 68, 0.8);
+      border-color: #ef4444;
     }
     #radialLabel {
       position: fixed;
-      right: 18px;
-      bottom: max(236px, calc(env(safe-area-inset-bottom) + 228px));
-      background: rgba(30, 32, 31, 0.94);
-      border: 1.5px solid var(--accent);
-      color: #fff;
-      padding: 6px 13px;
+      right: 20px;
+      bottom: max(265px, calc(env(safe-area-inset-bottom) + 255px));
+      background: #E4F936;
+      border: none;
+      color: #141615;
+      padding: 7px 14px;
       border-radius: var(--radius-pill);
       font-size: 12px;
       font-weight: 700;
       display: none;
       z-index: 55;
       pointer-events: none;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
     }
 
     /* ================= KEYBOARDS ================= */
@@ -2094,16 +2134,22 @@
           <button type="button" class="circle-btn" onclick="toggleMirrorCard()" title="Fechar" aria-label="Fechar">✕</button>
         </div>
         <div class="mirror-code-box">
-          <div>
-            <div class="mirror-code-label">Código</div>
-            <div class="mirror-code-value" id="ownCodeDisplay">----</div>
+          <div onclick="copyOwnCode()" role="button" tabindex="0" title="Clique para copiar o código" style="cursor:pointer;">
+            <div class="mirror-code-label">Seu código (toque para copiar)</div>
+            <div class="mirror-code-value">
+              <span id="ownCodeDisplay">----</span>
+            </div>
           </div>
           <div class="mirror-status-pill">
             <span class="status-dot" id="mirrorStatusDot"></span>
             <span id="mirrorStatusText">Pronto</span>
           </div>
         </div>
-        <button type="button" class="btn-dark" id="mirrorToggleBtn" style="width:100%;" onclick="toggleScreenMirror()">Iniciar Espelhamento</button>
+        <div class="mirror-actions">
+          <button type="button" class="btn-dark" id="mirrorScreenBtn" style="width:100%;" onclick="toggleScreenMirror('screen')">Transmitir Tela</button>
+          <button type="button" class="btn-refresh" id="mirrorCameraBtn" style="width:100%;justify-content:center;padding:13px 16px;font-size:13px;" onclick="toggleScreenMirror('camera')">Transmitir Câmera</button>
+        </div>
+        <div class="mirror-hint">Pelo navegador você espelha a tela ou câmera sem instalar nada. Para controle total de mouse/toques fora do navegador, use o app Arthur Remote no computador.</div>
         <div class="mirror-notice" id="mirrorNotice" role="status"></div>
       </div>
     </main>
@@ -2172,19 +2218,48 @@
     </div>
   </div>
 
-  <button id="fabBtn" aria-label="Menu rápido">⚙️</button>
+  <div id="radialBackdrop"></div>
+  <button id="fabBtn" aria-label="Menu rápido">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="3"></circle>
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+    </svg>
+  </button>
   <div id="radialLabel"></div>
   <div id="radialMenu">
-    <div class="radial-item" data-ring="0" data-action="cancel" data-label="✕ Cancelar" style="--tx:0px;--ty:0px;">✕</div>
-    <div class="radial-item" data-ring="1" data-action="keyboard" data-label="⌨️ Teclado Celular">⌨️</div>
-    <div class="radial-item" data-ring="1" data-action="pckbd" data-label="🎹 Teclado PC (F1-F12)">🎹</div>
-    <div class="radial-item" data-ring="1" data-action="mode" data-label="👆 Alternar Touch / Touchpad">👆</div>
-    <div class="radial-item" data-ring="1" data-action="tools" data-label="📁 Arquivos & Clipboard">📁</div>
-    <div class="radial-item" data-ring="2" data-action="force" data-label="🔄 Forçar Imagem">🔄</div>
-    <div class="radial-item" data-ring="2" data-action="quality" data-label="⚡ Qualidade">⚡</div>
-    <div class="radial-item" data-ring="2" data-action="screen" data-label="🖥️ Trocar Tela">🖥️</div>
-    <div class="radial-item" data-ring="2" data-action="zoom" data-label="🔍 Resetar Zoom">🔍</div>
-    <div class="radial-item" data-ring="2" data-action="home" data-label="🚪 Sair">🚪</div>
+    <div class="radial-item" data-ring="0" data-action="cancel" data-label="✕ Cancelar" style="--tx:0px;--ty:0px;">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+    </div>
+    <div class="radial-item" data-ring="1" data-action="keyboard" data-label="Teclado Celular">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M7 16h10"></path></svg>
+    </div>
+    <div class="radial-item" data-ring="1" data-action="pckbd" data-label="Teclado Mac / PC">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 3a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3H6a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3V6a3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3h12a3 3 0 0 0 3-3 3 3 0 0 0-3-3z"></path></svg>
+    </div>
+    <div class="radial-item" data-ring="1" data-action="mode" data-label="Touch / Touchpad">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 11V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2"></path><path d="M14 10V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v2"></path><path d="M10 10.5V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2v8"></path><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"></path></svg>
+    </div>
+    <div class="radial-item" data-ring="1" data-action="tools" data-label="Arquivos & Clipboard">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+    </div>
+    <div class="radial-item" data-ring="1" data-action="fullscreen" data-label="Tela Cheia">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline><line x1="21" y1="3" x2="14" y2="10"></line><line x1="3" y1="21" x2="10" y2="14"></line></svg>
+    </div>
+    <div class="radial-item" data-ring="2" data-action="screen" data-label="Trocar Tela">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+    </div>
+    <div class="radial-item" data-ring="2" data-action="quality" data-label="Qualidade">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+    </div>
+    <div class="radial-item" data-ring="2" data-action="zoom" data-label="Resetar Zoom">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg>
+    </div>
+    <div class="radial-item" data-ring="2" data-action="force" data-label="Forçar Vídeo">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+    </div>
+    <div class="radial-item" data-ring="2" data-action="home" data-label="Encerrar Sessão">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+    </div>
   </div>
 
   <div id="kbdBar">
@@ -2593,11 +2668,42 @@
 
     /* ================= DUAL SHARE / SCREEN MIRROR ================= */
     let mirrorActive = false;
+    let mirrorMode = null; // 'screen' | 'camera' | null
     let mirrorStream = null;
     let mirrorWs = null;
     let mirrorFrameTimer = null;
     let mirrorVideoEl = null;
     let mirrorCanvasEl = null;
+    let mirrorViewersCount = 0;
+
+    function copyOwnCode() {
+      const text = String(ownDeviceCode || '').trim();
+      if (!text) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast('Código copiado!', 'success', 2200);
+        }).catch(() => {
+          fallbackCopyText(text);
+        });
+      } else {
+        fallbackCopyText(text);
+      }
+    }
+
+    function fallbackCopyText(text) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.cssText = 'position:fixed;opacity:0;pointer-events:none;';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('Código copiado!', 'success', 2200);
+      } catch {
+        showToast(`Código: ${escapeHtml(text)}`, 'info', 2400);
+      }
+    }
 
     function setMirrorStatus(text, state = '') {
       const dot = document.getElementById('mirrorStatusDot');
@@ -2607,6 +2713,43 @@
         if (state === 'online' || state === 'offline') dot.classList.add(state);
       }
       if (txt) txt.textContent = text;
+    }
+
+    function updateMirrorButtonsUI() {
+      const screenBtn = document.getElementById('mirrorScreenBtn');
+      const camBtn = document.getElementById('mirrorCameraBtn');
+      if (!screenBtn || !camBtn) return;
+      if (mirrorActive && mirrorMode === 'screen') {
+        screenBtn.disabled = false;
+        screenBtn.textContent = 'Parar Transmissão';
+        screenBtn.classList.add('mirror-stop');
+        camBtn.disabled = true;
+        camBtn.textContent = 'Transmitir Câmera';
+        camBtn.classList.remove('mirror-stop');
+      } else if (mirrorActive && mirrorMode === 'camera') {
+        camBtn.disabled = false;
+        camBtn.textContent = 'Parar Transmissão';
+        camBtn.classList.add('mirror-stop');
+        screenBtn.disabled = true;
+        screenBtn.textContent = 'Transmitir Tela';
+        screenBtn.classList.remove('mirror-stop');
+      } else {
+        screenBtn.disabled = false;
+        screenBtn.textContent = 'Transmitir Tela';
+        screenBtn.classList.remove('mirror-stop');
+        camBtn.disabled = false;
+        camBtn.textContent = 'Transmitir Câmera';
+        camBtn.classList.remove('mirror-stop');
+      }
+    }
+
+    function updateMirrorConnectedStatus() {
+      if (!mirrorActive) return;
+      if (mirrorViewersCount > 0) {
+        setMirrorStatus(`Espelhando • ${mirrorViewersCount} conectado${mirrorViewersCount > 1 ? 's' : ''}`, 'online');
+      } else {
+        setMirrorStatus(`Espelhando — código ${ownDeviceCode}`, 'online');
+      }
     }
 
     function showMirrorNotice(message, variant = 'warn') {
@@ -2637,7 +2780,7 @@
       }
     }
 
-    function stopScreenMirror(statusText = 'Pronto para espelhar', statusState = '') {
+    function stopScreenMirror(statusText = 'Pronto', statusState = '') {
       if (mirrorFrameTimer) {
         clearInterval(mirrorFrameTimer);
         mirrorFrameTimer = null;
@@ -2665,60 +2808,74 @@
         try { mirrorVideoEl.srcObject = null; } catch {}
       }
       mirrorActive = false;
-      const btn = document.getElementById('mirrorToggleBtn');
-      if (btn) {
-        btn.disabled = false;
-        btn.textContent = 'Iniciar Espelhamento de Tela';
-        btn.classList.remove('mirror-stop');
-      }
+      mirrorMode = null;
+      mirrorViewersCount = 0;
+      updateMirrorButtonsUI();
       const card = document.getElementById('mirrorCard');
       const navBtn = document.getElementById('mirrorNavBtn');
       if (navBtn) navBtn.classList.toggle('active', card && card.style.display === 'block');
       setMirrorStatus(statusText, statusState);
     }
 
-    async function toggleScreenMirror() {
+    async function toggleScreenMirror(mode = 'screen') {
       if (mirrorActive) {
-        stopScreenMirror('Espelhamento encerrado', '');
+        stopScreenMirror('Transmissão encerrada', '');
         return;
       }
 
-      const btn = document.getElementById('mirrorToggleBtn');
+      const screenBtn = document.getElementById('mirrorScreenBtn');
+      const camBtn = document.getElementById('mirrorCameraBtn');
       const navBtn = document.getElementById('mirrorNavBtn');
-      const canCapture = !!(navigator.mediaDevices && typeof navigator.mediaDevices.getDisplayMedia === 'function');
-      if (!canCapture) {
-        showMirrorNotice(
-          'Este navegador mobile não permite capturar a tela de outros apps nem controlar o sistema por segurança do Android/iOS. Em navegadores desktop ou compatíveis, o espelhamento funciona direto aqui.',
-          'warn'
-        );
-        setMirrorStatus('Indisponível neste navegador', 'offline');
-        return;
+      const isCamera = mode === 'camera';
+
+      if (!isCamera) {
+        const canCapture = !!(navigator.mediaDevices && typeof navigator.mediaDevices.getDisplayMedia === 'function');
+        if (!canCapture) {
+          showMirrorNotice(
+            'Este navegador não permite capturar a tela. Use o botão "Transmitir Câmera" ou abra em um navegador desktop compatível.',
+            'warn'
+          );
+          setMirrorStatus('Tela indisponível', 'offline');
+          return;
+        }
+      } else {
+        const canCamera = !!(navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === 'function');
+        if (!canCamera) {
+          showMirrorNotice('Este navegador não liberou acesso à câmera.', 'error');
+          setMirrorStatus('Câmera indisponível', 'offline');
+          return;
+        }
       }
 
       showMirrorNotice('');
-      if (btn) btn.disabled = true;
+      if (screenBtn) screenBtn.disabled = true;
+      if (camBtn) camBtn.disabled = true;
       setMirrorStatus('Solicitando permissão...', '');
 
       let stream = null;
       try {
-        stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
+        if (isCamera) {
+          stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+        } else {
+          stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
+        }
       } catch (err) {
         const cancelled = err && (err.name === 'NotAllowedError' || err.name === 'AbortError');
         showMirrorNotice(
           cancelled
-            ? 'Compartilhamento de tela cancelado.'
-            : 'Não foi possível iniciar a captura de tela neste navegador.',
+            ? (isCamera ? 'Permissão de câmera cancelada.' : 'Compartilhamento de tela cancelado.')
+            : (isCamera ? 'Não foi possível acessar a câmera neste navegador.' : 'Não foi possível iniciar a captura de tela neste navegador.'),
           cancelled ? 'warn' : 'error'
         );
-        if (btn) btn.disabled = false;
-        setMirrorStatus('Pronto para espelhar', '');
+        updateMirrorButtonsUI();
+        setMirrorStatus('Pronto', '');
         return;
       }
 
       mirrorStream = stream;
       const videoTrack = stream.getVideoTracks()[0];
       if (videoTrack) {
-        videoTrack.onended = () => stopScreenMirror('Espelhamento encerrado', '');
+        videoTrack.onended = () => stopScreenMirror('Transmissão encerrada', '');
       }
 
       setMirrorStatus('Localizando túnel...', '');
@@ -2748,18 +2905,16 @@
       const myMirrorWs = new WebSocket(wsUrl);
       mirrorWs = myMirrorWs;
       mirrorActive = true;
+      mirrorMode = isCamera ? 'camera' : 'screen';
+      mirrorViewersCount = 0;
 
-      if (btn) {
-        btn.disabled = false;
-        btn.textContent = 'Parar Espelhamento';
-        btn.classList.add('mirror-stop');
-      }
+      updateMirrorButtonsUI();
       if (navBtn) navBtn.classList.add('active');
       setMirrorStatus(`Conectando — código ${ownDeviceCode}`, '');
 
       myMirrorWs.onopen = () => {
         if (mirrorWs !== myMirrorWs) return;
-        setMirrorStatus(`Espelhando — código ${ownDeviceCode}`, 'online');
+        updateMirrorConnectedStatus();
         const ctx = mirrorCanvasEl.getContext('2d');
         mirrorFrameTimer = setInterval(() => {
           if (!mirrorActive || !mirrorWs || mirrorWs.readyState !== 1) return;
@@ -2789,6 +2944,19 @@
             }));
           } catch {}
         }, 180);
+      };
+
+      myMirrorWs.onmessage = (event) => {
+        if (mirrorWs !== myMirrorWs) return;
+        let msg;
+        try { msg = JSON.parse(event.data); } catch { return; }
+        if (msg.type === 'peer_viewer_joined') {
+          mirrorViewersCount = typeof msg.count === 'number' ? msg.count : mirrorViewersCount + 1;
+          updateMirrorConnectedStatus();
+        } else if (msg.type === 'peer_viewer_left') {
+          mirrorViewersCount = typeof msg.count === 'number' ? msg.count : Math.max(0, mirrorViewersCount - 1);
+          updateMirrorConnectedStatus();
+        }
       };
 
       myMirrorWs.onerror = () => {
@@ -2850,6 +3018,7 @@
       updateScreenSwitchUI();
       document.getElementById('appWrap').style.display = 'none';
       document.getElementById('fabBtn').style.display = 'none';
+      document.getElementById('radialBackdrop').style.display = 'none';
       document.getElementById('radialMenu').style.display = 'none';
       document.getElementById('radialLabel').style.display = 'none';
       document.getElementById('kbdBar').style.display = 'none';
@@ -2887,6 +3056,8 @@
     let remainingAttempts = 5;
     let remoteScreenW = 1440;
     let remoteScreenH = 900;
+    let isPeerViewerMode = false;
+    let peerViewerCode = '';
 
     let touchMode = window.innerWidth > 768 && !('ontouchstart' in window && navigator.maxTouchPoints > 0);
     if (touchMode) {
@@ -2894,6 +3065,8 @@
     }
 
     function closeActiveConnection() {
+      isPeerViewerMode = false;
+      peerViewerCode = '';
       if (connectTimer) {
         clearTimeout(connectTimer);
         connectTimer = null;
@@ -3113,6 +3286,10 @@
         }
 
         if (msg.type === 'error') {
+          if (normalizedCode && !isPeerViewerMode) {
+            connectAsPeerViewer(normalizedCode, msg.message || 'Erro ao conectar.');
+            return;
+          }
           authMsg.style.color = 'var(--danger)';
           authMsg.textContent = msg.message || 'Erro ao conectar.';
           document.getElementById('approvalSpinner').style.display = 'none';
@@ -3243,6 +3420,73 @@
       };
     }
 
+    function connectAsPeerViewer(code, fallbackErrorMsg = 'Código não encontrado.') {
+      closeActiveConnection();
+      isPeerViewerMode = true;
+      peerViewerCode = code;
+      const authMsg = document.getElementById('authMsg');
+      authMsg.style.color = 'var(--muted)';
+      authMsg.textContent = `Conectando ao espelhamento ${code}...`;
+      document.getElementById('approvalSpinner').style.display = 'none';
+      document.getElementById('pwdForm').style.display = 'none';
+
+      const peerWs = new WebSocket(`${WS_BASE}/?role=peer_viewer&peerCode=${encodeURIComponent(code)}`);
+      ws = peerWs;
+      let receivedFirstFrame = false;
+
+      peerWs.onmessage = (event) => {
+        if (ws !== peerWs) return;
+        let msg;
+        try { msg = JSON.parse(event.data); } catch { return; }
+
+        if (msg.type === 'frame' && msg.frame) {
+          receivedFirstFrame = true;
+          enterRemoteStage();
+          const img = document.getElementById('fallbackImg');
+          img.style.display = 'block';
+          document.getElementById('remoteVideo').style.display = 'none';
+          img.src = msg.frame;
+          updateStatusBadge();
+        } else if (msg.type === 'peer_host_left') {
+          showToast('Transmissão encerrada', 'info', 2800);
+          endSession();
+        } else if (msg.type === 'error') {
+          if (receivedFirstFrame) {
+            showToast(escapeHtml(msg.message || 'Transmissão encerrada'), 'error', 2800);
+            endSession();
+          } else {
+            isPeerViewerMode = false;
+            peerViewerCode = '';
+            authMsg.style.color = 'var(--danger)';
+            authMsg.textContent = msg.message || fallbackErrorMsg;
+          }
+        }
+      };
+
+      peerWs.onerror = () => {
+        if (ws !== peerWs) return;
+        if (!receivedFirstFrame) {
+          isPeerViewerMode = false;
+          peerViewerCode = '';
+          authMsg.style.color = 'var(--danger)';
+          authMsg.textContent = fallbackErrorMsg;
+        }
+      };
+
+      peerWs.onclose = () => {
+        if (ws !== peerWs) return;
+        if (receivedFirstFrame) {
+          showToast('Transmissão encerrada', 'info', 2800);
+          endSession();
+        } else if (document.getElementById('authScreen').style.display === 'flex') {
+          isPeerViewerMode = false;
+          peerViewerCode = '';
+          authMsg.style.color = 'var(--danger)';
+          authMsg.textContent = fallbackErrorMsg;
+        }
+      };
+    }
+
     function sendAuth() {
       if (!ws || ws.readyState !== 1) {
         showToast('Conexão não está pronta.', 'error', 2400);
@@ -3294,8 +3538,12 @@
 
     function updateStatusBadge() {
       const zoomPart = zoomScale > 1.02 ? ` • Zoom ${zoomScale.toFixed(1)}x` : '';
-      const qPart = ` • ${qualities[qIdx].label}`;
-      document.getElementById('statusText').textContent = `Conectado${zoomPart}${qPart}`;
+      if (isPeerViewerMode) {
+        document.getElementById('statusText').textContent = `Espelhando • PC ${peerViewerCode}${zoomPart}`;
+      } else {
+        const qPart = ` • ${qualities[qIdx].label}`;
+        document.getElementById('statusText').textContent = `Conectado${zoomPart}${qPart}`;
+      }
       const zBtn = document.getElementById('zoomResetBtn');
       if (zBtn) zBtn.textContent = zoomScale > 1.02 ? `${zoomScale.toFixed(1)}x` : '1x';
       zoomReticle.style.display = zoomScale > 1.02 ? 'block' : 'none';
@@ -3545,8 +3793,29 @@
       }
     });
 
+    function toggleFullscreen() {
+      const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+      if (fsEl) {
+        const exitFn = document.exitFullscreen || document.webkitExitFullscreen;
+        if (exitFn) {
+          Promise.resolve(exitFn.call(document)).catch(() => {});
+        }
+      } else {
+        const el = document.documentElement;
+        const reqFn = el.requestFullscreen || el.webkitRequestFullscreen;
+        if (reqFn) {
+          Promise.resolve(reqFn.call(el)).catch(() => {
+            showToast('Tela cheia não suportada neste navegador.', 'info', 2200);
+          });
+        } else {
+          showToast('Tela cheia não suportada neste navegador.', 'info', 2200);
+        }
+      }
+    }
+
     /* ================= RADIAL MENU ================= */
     const fabBtn = document.getElementById('fabBtn');
+    const radialBackdrop = document.getElementById('radialBackdrop');
     const radialMenu = document.getElementById('radialMenu');
     const radialLabel = document.getElementById('radialLabel');
     const radialItems = Array.from(document.querySelectorAll('.radial-item'));
@@ -3555,13 +3824,14 @@
     let touchUsedOnFab = false;
 
     function openRadial() {
+      radialBackdrop.style.display = 'block';
       radialMenu.style.display = 'block';
       fabBtn.classList.add('open');
       const startAng = Math.PI;
       const endAng = Math.PI * 0.5;
       [1, 2].forEach((ring) => {
         const ringItems = radialItems.filter((el) => Number(el.dataset.ring) === ring);
-        const radius = ring === 1 ? 82 : 148;
+        const radius = ring === 1 ? 92 : 168;
         ringItems.forEach((el, i) => {
           const ang = startAng - (i / (ringItems.length - 1)) * (startAng - endAng);
           const tx = Math.round(Math.cos(ang) * radius);
@@ -3576,6 +3846,7 @@
 
     function closeRadial() {
       radialIsOpen = false;
+      radialBackdrop.style.display = 'none';
       radialMenu.style.pointerEvents = 'none';
       radialMenu.classList.remove('active');
       fabBtn.classList.remove('open');
@@ -3585,6 +3856,8 @@
         if (!radialMenu.classList.contains('active')) radialMenu.style.display = 'none';
       }, 130);
     }
+
+    radialBackdrop.addEventListener('click', () => closeRadial());
 
     /* ================= MULTI-SCREEN SWITCH ================= */
     let remoteScreens = [];
@@ -3620,6 +3893,7 @@
       else if (action === 'pckbd') togglePcKeyboard();
       else if (action === 'tools') openTools('explore');
       else if (action === 'mode') toggleMode();
+      else if (action === 'fullscreen') toggleFullscreen();
       else if (action === 'force') forceVideo();
       else if (action === 'quality') cycleQuality();
       else if (action === 'screen') switchRemoteScreen();
@@ -3642,6 +3916,15 @@
     });
 
     radialItems.forEach((el) => {
+      el.addEventListener('mouseenter', () => {
+        if (!radialIsOpen) return;
+        radialLabel.textContent = el.dataset.label || '';
+        radialLabel.style.display = 'block';
+      });
+      el.addEventListener('mouseleave', () => {
+        if (!radialIsOpen) return;
+        radialLabel.style.display = 'none';
+      });
       el.addEventListener('click', (e) => {
         e.stopPropagation();
         const action = el.dataset.action;
