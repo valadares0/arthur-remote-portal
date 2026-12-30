@@ -1,12 +1,23 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="theme-color" content="#3F4140" />
+  <meta name="theme-color" content="#0D0F0E" />
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('arthur_theme') || 'dark';
+        var theme = t === 'light' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', theme);
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', theme === 'dark' ? '#0D0F0E' : '#3F4140');
+      } catch (e) {}
+    })();
+  </script>
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <title>Arthur Remote</title>
@@ -29,6 +40,24 @@
       --radius-pill: 999px;
       --shadow-soft: 0 10px 30px rgba(30, 32, 31, 0.08);
       --shadow-float: 0 14px 36px rgba(30, 32, 31, 0.18);
+    }
+
+    [data-theme="dark"] {
+      --graphite: #0D0F0E;
+      --ink: #F2F4EF;
+      --surface: #181B1A;
+      --card: #212524;
+      --white: #272B2A;
+      --accent: #E4F936;
+      --accent-soft: rgba(228, 249, 54, 0.16);
+      --muted: #939891;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --danger: #F87171;
+      --danger-bg: rgba(220, 38, 38, 0.16);
+      --shadow-soft: 0 10px 30px rgba(0, 0, 0, 0.34);
+      --shadow-float: 0 16px 40px rgba(0, 0, 0, 0.52);
+      color-scheme: dark;
     }
 
     * {
@@ -1637,6 +1666,245 @@
         gap: 4px;
       }
     }
+
+    .theme-toggle-btn {
+      flex-shrink: 0;
+    }
+    .auth-theme-btn {
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      color: var(--ink);
+      border-radius: var(--radius-pill);
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .auth-theme-btn:active { transform: scale(0.96); }
+
+    /* ================= DARK MODE OVERRIDES ================= */
+    [data-theme="dark"] #toastAlert,
+    [data-theme="dark"] #toastAlert.info {
+      background: #1E2221;
+      color: #F2F4EF;
+      border-color: var(--accent);
+    }
+    [data-theme="dark"] #toastAlert.error {
+      background: #7f1d1d;
+      color: #FEE2E2;
+      border-color: #ef4444;
+    }
+    [data-theme="dark"] #toastAlert.success {
+      background: #14532d;
+      color: #F0FDF4;
+      border-color: #86efac;
+    }
+    [data-theme="dark"] #toastAlert a,
+    [data-theme="dark"] #toastAlert button,
+    [data-theme="dark"] .brand-circle,
+    [data-theme="dark"] .h-pill.active,
+    [data-theme="dark"] .btn-accent,
+    [data-theme="dark"] .badge-lime,
+    [data-theme="dark"] .dock-badge,
+    [data-theme="dark"] .upload-icon {
+      color: #141615;
+    }
+
+    [data-theme="dark"] .btn-dark,
+    [data-theme="dark"] .pc-enter-btn,
+    [data-theme="dark"] .dl-pill {
+      background: var(--accent);
+      color: #141615;
+    }
+    [data-theme="dark"] .badge-dark {
+      background: #363B39;
+      color: #F2F4EF;
+      border: 1px solid var(--border-strong);
+    }
+
+    [data-theme="dark"] #installBanner {
+      background: #212524;
+      color: #F2F4EF;
+      border: 1px solid var(--border-strong);
+    }
+    [data-theme="dark"] .status-dot.online {
+      box-shadow: 0 0 0 3px rgba(228, 249, 54, 0.18), 0 0 12px rgba(228, 249, 54, 0.65);
+    }
+    [data-theme="dark"] .status-dot.offline {
+      box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.22);
+    }
+
+    [data-theme="dark"] #tunnelAlertCard {
+      background: rgba(220, 38, 38, 0.12);
+      border-color: rgba(248, 113, 113, 0.35);
+    }
+    [data-theme="dark"] #tunnelAlertCard .ta-title {
+      color: #FCA5A5;
+    }
+    [data-theme="dark"] #tunnelAlertCard .ta-desc {
+      color: #D4D7D1;
+    }
+
+    [data-theme="dark"] .bento-card.tinted {
+      background: #1E2221;
+    }
+    [data-theme="dark"] .pc-card:hover {
+      background: #2A2F2E;
+      border-color: var(--border-strong);
+    }
+    [data-theme="dark"] .pc-avatar {
+      background: #141716;
+      color: var(--accent);
+      border: 1px solid var(--border);
+    }
+
+    [data-theme="dark"] #codeInput,
+    [data-theme="dark"] #pwdInput,
+    [data-theme="dark"] #clipBox {
+      background: #141716;
+      color: #F2F4EF;
+      border-color: var(--border-strong);
+    }
+    [data-theme="dark"] #codeInput:focus,
+    [data-theme="dark"] #pwdInput:focus,
+    [data-theme="dark"] #clipBox:focus {
+      background: #101312;
+      border-color: var(--accent);
+    }
+    [data-theme="dark"] .pwd-error {
+      border-color: var(--danger) !important;
+      background: var(--danger-bg) !important;
+      color: #FCA5A5 !important;
+    }
+
+    [data-theme="dark"] #authScreen {
+      background:
+        radial-gradient(circle at 18% 12%, rgba(228, 249, 54, 0.10), transparent 36%),
+        var(--surface);
+    }
+    [data-theme="dark"] .spinner-ring {
+      border-color: rgba(255, 255, 255, 0.16);
+      border-top-color: var(--accent);
+    }
+    [data-theme="dark"] .quick-row input[type="checkbox"] {
+      accent-color: var(--accent);
+    }
+
+    [data-theme="dark"] #zoomControls button:active,
+    [data-theme="dark"] #zoomControls button:hover {
+      color: #141615;
+    }
+    [data-theme="dark"] #fabBtn {
+      background: #1E201F;
+      color: var(--accent);
+    }
+    [data-theme="dark"] #fabBtn.open {
+      background: var(--accent);
+      color: #141615;
+    }
+    [data-theme="dark"] .radial-item {
+      background: #1E201F;
+      color: #F4F5F0;
+    }
+    [data-theme="dark"] .radial-item:hover,
+    [data-theme="dark"] .radial-item.hovered {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #141615;
+    }
+    [data-theme="dark"] .radial-item[data-action="cancel"] {
+      background: #7f1d1d;
+      border-color: #ef4444;
+      color: #fff;
+    }
+    [data-theme="dark"] #kbdBar,
+    [data-theme="dark"] #pcKbdPanel {
+      background: #141615;
+    }
+    [data-theme="dark"] .kbd-key:active,
+    [data-theme="dark"] .pc-key:active {
+      background: var(--accent);
+      color: #141615;
+    }
+    [data-theme="dark"] .pc-key {
+      background: #272B2A;
+      color: #F2F4EF;
+    }
+    [data-theme="dark"] .pc-key.dark {
+      background: #3A3F3D;
+      color: #F2F4EF;
+    }
+
+    [data-theme="dark"] .qd-track::before {
+      background: rgba(255, 255, 255, 0.14);
+    }
+    [data-theme="dark"] .qd-dot {
+      background: #272B2A;
+      border-color: rgba(255, 255, 255, 0.24);
+    }
+    [data-theme="dark"] .qd-node.active .qd-dot,
+    [data-theme="dark"] .qd-node:hover .qd-dot {
+      background: var(--accent);
+      border-color: #141615;
+      color: #141615;
+    }
+    [data-theme="dark"] #quickDirsConnector path {
+      stroke: rgba(255, 255, 255, 0.2);
+    }
+    [data-theme="dark"] #quickDirsConnector circle {
+      stroke: #141615;
+    }
+
+    [data-theme="dark"] .nav-btn:active {
+      background: var(--accent);
+      color: #141615;
+    }
+    [data-theme="dark"] .file-tile:hover {
+      border-color: rgba(228, 249, 54, 0.65);
+    }
+    [data-theme="dark"] .file-row:hover {
+      background: #303534;
+    }
+    [data-theme="dark"] .upload-drop:hover {
+      border-color: var(--accent);
+      background: #212524;
+    }
+    [data-theme="dark"] .up-bar-fill {
+      background: var(--accent);
+    }
+    [data-theme="dark"] .up-bar-fill.done {
+      background: #22c55e;
+    }
+    [data-theme="dark"] .up-bar-fill.err {
+      background: var(--danger);
+    }
+    @media (max-width: 760px) {
+      [data-theme="dark"] #previewPane {
+        border-color: var(--border-strong) !important;
+      }
+    }
+
+    [data-theme="dark"] .hub-dock {
+      background: rgba(33, 37, 36, 0.96);
+      border-color: rgba(255, 255, 255, 0.10);
+      backdrop-filter: blur(12px);
+    }
+    [data-theme="dark"] .dock-item {
+      color: #A6ABA4;
+    }
+    [data-theme="dark"] .dock-item.active {
+      background: var(--accent);
+      color: #141615;
+    }
+    [data-theme="dark"] .dock-item.active .dock-badge {
+      background: #141615;
+      color: var(--accent);
+    }
   </style>
 </head>
 <body>
@@ -1657,11 +1925,12 @@
           <button class="h-pill active" onclick="showHome()">Computadores</button>
           <button class="h-pill" onclick="openTools('explore')">Arquivos</button>
           <button class="h-pill" onclick="refreshTunnelManual()">↻ Atualizar</button>
+          <button type="button" class="h-pill theme-toggle-btn" onclick="toggleTheme()" aria-label="Alternar tema">🌙 Escuro</button>
         </nav>
       </div>
       <div class="header-curve-wrap">
         <svg viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden="true">
-          <path d="M0,26 C200,66 420,4 660,30 C890,54 1060,8 1200,26 L1200,60 L0,60 Z" fill="#E6E7E1"></path>
+          <path d="M0,26 C200,66 420,4 660,30 C890,54 1060,8 1200,26 L1200,60 L0,60 Z" fill="var(--surface)"></path>
         </svg>
       </div>
     </header>
@@ -1742,7 +2011,10 @@
     <div class="auth-card">
       <div class="auth-top">
         <button class="circle-btn" onclick="endSession()" title="Voltar à Home">←</button>
-        <div class="brand-circle" style="width:36px;height:36px;font-size:15px;">AR</div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button type="button" class="auth-theme-btn theme-toggle-btn" onclick="toggleTheme()" aria-label="Alternar tema">🌙 Escuro</button>
+          <div class="brand-circle" style="width:36px;height:36px;font-size:15px;">AR</div>
+        </div>
       </div>
       <h2 class="auth-title" id="authTitle">Arthur Remote</h2>
       <p id="authMsg">Conectando...</p>
@@ -1875,11 +2147,14 @@
             <span id="hubTunnelBadge">Portal conectado</span>
           </div>
         </div>
-        <button class="circle-btn dark" onclick="closeTools()" title="Fechar">✕</button>
+        <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+          <button type="button" class="h-pill theme-toggle-btn" onclick="toggleTheme()" aria-label="Alternar tema">🌙 Escuro</button>
+          <button class="circle-btn dark" onclick="closeTools()" title="Fechar">✕</button>
+        </div>
       </div>
       <div class="header-curve-wrap" style="height:26px;margin-top:10px;">
         <svg viewBox="0 0 1200 44" preserveAspectRatio="none" aria-hidden="true">
-          <path d="M0,20 C240,48 480,2 720,26 C940,46 1090,10 1200,22 L1200,44 L0,44 Z" fill="#E6E7E1"></path>
+          <path d="M0,20 C240,48 480,2 720,26 C940,46 1090,10 1200,22 L1200,44 L0,44 Z" fill="var(--surface)"></path>
         </svg>
       </div>
     </header>
@@ -1965,6 +2240,24 @@
   </div>
 
   <script>
+    /* ================= THEME (DARK DEFAULT) ================= */
+    function applyTheme(theme) {
+      const next = theme === 'light' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', next === 'dark' ? '#0D0F0E' : '#3F4140');
+      document.querySelectorAll('.theme-toggle-btn').forEach((btn) => {
+        btn.textContent = next === 'dark' ? '🌙 Escuro' : '☀️ Claro';
+        btn.setAttribute('title', next === 'dark' ? 'Mudar para modo claro' : 'Mudar para modo escuro');
+      });
+      try { localStorage.setItem('arthur_theme', next); } catch {}
+    }
+
+    function toggleTheme() {
+      const current = document.documentElement.getAttribute('data-theme') || 'dark';
+      applyTheme(current === 'dark' ? 'light' : 'dark');
+    }
+
     /* ================= PWA SERVICE WORKER ================= */
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
@@ -2281,6 +2574,7 @@
     /* ================= WEBSOCKET & WEBRTC STATE ================= */
     let ws = null;
     let pc = null;
+    let connectTimer = null;
     let hasWebRtcVideo = false;
     let currentMachine = null;
     let lastEnteredPwd = '';
@@ -2294,8 +2588,13 @@
     }
 
     function closeActiveConnection() {
+      if (connectTimer) {
+        clearTimeout(connectTimer);
+        connectTimer = null;
+      }
       if (ws) {
         try {
+          ws.onopen = null;
           ws.onclose = null;
           ws.onerror = null;
           ws.onmessage = null;
@@ -2385,7 +2684,7 @@
       ).join('');
     }
 
-    async function connectToMachine(code, tokenVal = '') {
+    async function connectToMachine(code, tokenVal = '', isRetry = false) {
       closeActiveConnection();
       resetZoom();
       currentMachine = null;
@@ -2401,17 +2700,22 @@
       document.getElementById('authTitle').textContent = code ? `PC ${code}` : 'Arthur Remote';
       const authMsg = document.getElementById('authMsg');
       authMsg.style.color = 'var(--muted)';
-      authMsg.textContent = 'Conectando ao túnel...';
+      authMsg.textContent = isRetry ? 'Atualizando túnel e reconectando...' : 'Conectando ao túnel...';
       document.getElementById('pwdForm').style.display = 'none';
       document.getElementById('approvalSpinner').style.display = 'none';
       document.getElementById('pwdInput').value = '';
 
-      if (!WS_BASE) {
+      if (isRetry || !WS_BASE || tunnelStatus !== 'online') {
         await resolveTunnel();
+      }
+      if (document.getElementById('authScreen').style.display !== 'flex') {
+        return;
       }
       if (!WS_BASE) {
         authMsg.style.color = 'var(--danger)';
         authMsg.textContent = 'Túnel não encontrado. Volte à Home e clique em Atualizar Túnel.';
+        tunnelStatus = 'offline';
+        updateHomeMetrics();
         return;
       }
 
@@ -2423,6 +2727,52 @@
 
       pc = createPeerConnection();
       ws = new WebSocket(wsUrl);
+      const myWs = ws;
+
+      const clearConnectTimer = () => {
+        if (connectTimer) {
+          clearTimeout(connectTimer);
+          connectTimer = null;
+        }
+      };
+
+      const retryConnect = async () => {
+        clearConnectTimer();
+        if (document.getElementById('authScreen').style.display !== 'flex') return;
+        if (!isRetry) {
+          authMsg.style.color = 'var(--muted)';
+          authMsg.textContent = 'Atualizando túnel e reconectando...';
+          closeActiveConnection();
+          await resolveTunnel();
+          if (document.getElementById('authScreen').style.display !== 'flex') return;
+          if (WS_BASE) {
+            connectToMachine(code, tokenVal, true);
+          } else {
+            authMsg.style.color = 'var(--danger)';
+            authMsg.textContent = 'Túnel não encontrado. Volte à Home e clique em Atualizar Túnel.';
+            tunnelStatus = 'offline';
+            updateHomeMetrics();
+          }
+        } else {
+          closeActiveConnection();
+          authMsg.style.color = 'var(--danger)';
+          authMsg.textContent = 'Falha na conexão com o computador. Tente Atualizar Túnel.';
+          tunnelStatus = 'offline';
+          updateHomeMetrics();
+        }
+      };
+
+      connectTimer = setTimeout(() => {
+        connectTimer = null;
+        if (ws === myWs && ws.readyState === 0) {
+          retryConnect();
+        }
+      }, 7000);
+
+      ws.onopen = () => {
+        if (ws !== myWs) return;
+        clearConnectTimer();
+      };
 
       ws.onmessage = async (event) => {
         let msg;
@@ -2526,15 +2876,16 @@
       };
 
       ws.onerror = () => {
+        if (ws !== myWs) return;
+        clearConnectTimer();
         if (document.getElementById('authScreen').style.display === 'flex') {
-          authMsg.style.color = 'var(--danger)';
-          authMsg.textContent = 'Falha na conexão com o computador. Tente Atualizar Túnel.';
-          tunnelStatus = 'offline';
-          updateHomeMetrics();
+          retryConnect();
         }
       };
 
       ws.onclose = (ev) => {
+        if (ws !== myWs) return;
+        clearConnectTimer();
         if (document.getElementById('authScreen').style.display === 'flex' && ev.code !== 1000) {
           if (!authMsg.textContent || authMsg.textContent.includes('Conectando')) {
             authMsg.style.color = 'var(--danger)';
@@ -3351,6 +3702,10 @@
     }
 
     /* ================= BOOTSTRAP ================= */
+    let initialTheme = 'dark';
+    try { initialTheme = localStorage.getItem('arthur_theme') || 'dark'; } catch {}
+    applyTheme(initialTheme);
+
     (async function boot() {
       showHome();
       await resolveTunnel();
