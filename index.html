@@ -2,30 +2,3362 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#3F4140" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
   <title>Arthur Remote</title>
+  <style>
+    :root {
+      --graphite: #3F4140;
+      --ink: #1E201F;
+      --surface: #E6E7E1;
+      --card: #F4F5F0;
+      --white: #FFFFFF;
+      --accent: #E4F936;
+      --accent-soft: rgba(228, 249, 54, 0.28);
+      --muted: #6E716D;
+      --border: rgba(31, 33, 32, 0.08);
+      --border-strong: rgba(31, 33, 32, 0.14);
+      --danger: #DC2626;
+      --danger-bg: #FEF2F2;
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-pill: 999px;
+      --shadow-soft: 0 10px 30px rgba(30, 32, 31, 0.08);
+      --shadow-float: 0 14px 36px rgba(30, 32, 31, 0.18);
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--surface);
+      color: var(--ink);
+    }
+
+    body.remote-active {
+      background: #05080f;
+      color: #fff;
+    }
+
+    button, input, textarea {
+      font-family: inherit;
+    }
+
+    /* ================= TOAST ================= */
+    #toastAlert {
+      position: fixed;
+      top: max(16px, env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%);
+      max-width: min(92vw, 460px);
+      background: var(--ink);
+      color: #fff;
+      border: 1.5px solid var(--accent);
+      padding: 11px 16px;
+      border-radius: 16px;
+      font-size: 13px;
+      font-weight: 600;
+      display: none;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      z-index: 200;
+      box-shadow: var(--shadow-float);
+      text-align: center;
+    }
+    #toastAlert.error {
+      background: #7f1d1d;
+      border-color: #ef4444;
+    }
+    #toastAlert.info {
+      background: var(--ink);
+      border-color: var(--accent);
+    }
+    #toastAlert.success {
+      background: #14532d;
+      border-color: #86efac;
+    }
+    #toastAlert a, #toastAlert button {
+      background: var(--accent);
+      color: var(--ink);
+      border: none;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    /* ================= SHARED ORGANIC SHELL ================= */
+    .shell-screen {
+      position: fixed;
+      inset: 0;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      z-index: 10;
+    }
+
+    .organic-header {
+      position: relative;
+      background: var(--graphite);
+      color: #fff;
+      padding: max(14px, env(safe-area-inset-top)) 16px 0;
+      flex-shrink: 0;
+    }
+
+    .header-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    .brand-mark {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-circle {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 17px;
+      letter-spacing: -0.04em;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.66);
+      letter-spacing: 0.01em;
+    }
+
+    .header-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .header-pills::-webkit-scrollbar { display: none; }
+
+    .h-pill {
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.08);
+      color: rgba(255, 255, 255, 0.92);
+      border-radius: var(--radius-pill);
+      padding: 8px 13px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.12s ease, background 0.15s ease, color 0.15s ease;
+    }
+    .h-pill:active { transform: scale(0.96); }
+    .h-pill.active {
+      background: var(--accent);
+      color: var(--ink);
+      border-color: var(--accent);
+    }
+
+    .header-curve-wrap {
+      position: relative;
+      height: 36px;
+      margin: 12px -16px 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .header-curve-wrap svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .home-body {
+      max-width: 980px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 4px 16px max(32px, env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Install Banner */
+    #installBanner {
+      display: none;
+      background: var(--ink);
+      color: #fff;
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow-soft);
+    }
+    #installBanner .inst-text {
+      font-size: 13px;
+      line-height: 1.35;
+    }
+    #installBanner .inst-text b {
+      display: block;
+      font-size: 14px;
+      margin-bottom: 2px;
+    }
+    #installBanner .inst-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .btn-accent {
+      background: var(--accent);
+      color: var(--ink);
+      border: none;
+      border-radius: var(--radius-pill);
+      padding: 9px 15px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-ghost-dark {
+      background: transparent;
+      color: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: var(--radius-pill);
+      width: 30px;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    /* Metrics Strip */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 560px) {
+      .metrics-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .metrics-grid .metric-card:last-child {
+        grid-column: span 2;
+      }
+    }
+    .metric-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 13px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .metric-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+    .metric-value {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: #9ca3af;
+    }
+    .status-dot.online {
+      background: var(--accent);
+      box-shadow: 0 0 0 3px rgba(30, 32, 31, 0.14), 0 0 10px var(--accent);
+    }
+    .status-dot.offline {
+      background: var(--danger);
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.15);
+    }
+
+    /* Offline Alert */
+    #tunnelAlertCard {
+      display: none;
+      background: var(--white);
+      border: 1px solid rgba(220, 38, 38, 0.25);
+      border-radius: var(--radius-lg);
+      padding: 15px 18px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    #tunnelAlertCard .ta-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #991b1b;
+      margin-bottom: 2px;
+    }
+    #tunnelAlertCard .ta-desc {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    /* Bento Grid Home */
+    .home-bento {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: 14px;
+      align-items: start;
+    }
+    @media (max-width: 780px) {
+      .home-bento {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .bento-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-soft);
+    }
+    .bento-card.tinted {
+      background: var(--card);
+    }
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+    .card-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 2px 0 0;
+    }
+
+    .btn-refresh {
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-pill);
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    .btn-refresh:active { transform: scale(0.96); }
+
+    .btn-dark {
+      background: var(--ink);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-pill);
+      padding: 13px 20px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    .btn-dark:active { transform: scale(0.97); }
+    .btn-dark:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* Recent PC Cards */
+    .recent-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .pc-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 13px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: border-color 0.15s ease, transform 0.12s ease, background 0.15s ease;
+      cursor: pointer;
+    }
+    .pc-card:hover {
+      border-color: var(--border-strong);
+      background: #efefe9;
+    }
+    .pc-card:active {
+      transform: scale(0.985);
+    }
+    .pc-info {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+      flex: 1;
+    }
+    .pc-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      background: var(--ink);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+    .pc-meta {
+      min-width: 0;
+    }
+    .pc-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .pc-sub {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 3px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .badge-lime {
+      background: var(--accent);
+      color: var(--ink);
+      border-radius: var(--radius-pill);
+      padding: 2px 8px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+    .badge-dark {
+      background: var(--ink);
+      color: #fff;
+      border-radius: var(--radius-pill);
+      padding: 2px 8px;
+      font-size: 10px;
+      font-weight: 700;
+    }
+    .pc-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .pc-enter-btn {
+      background: var(--ink);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-pill);
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .pc-remove-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid var(--border-strong);
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .pc-remove-btn:hover {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border-color: rgba(220, 38, 38, 0.35);
+    }
+
+    .empty-state {
+      background: var(--card);
+      border: 1px dashed var(--border-strong);
+      border-radius: 18px;
+      padding: 20px 16px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* Code Input */
+    #codeInput {
+      width: 100%;
+      padding: 15px 16px;
+      border-radius: 18px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--card);
+      color: var(--ink);
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 0.32em;
+      text-align: center;
+      outline: none;
+      margin: 6px 0 12px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    #codeInput:focus {
+      border-color: var(--ink);
+      background: var(--white);
+    }
+    #codeInput::placeholder {
+      letter-spacing: 0.08em;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .active-pc-shortcut {
+      margin-top: 10px;
+      padding: 11px 13px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+    }
+
+    /* ================= AUTH SCREEN ================= */
+    #authScreen {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(228, 249, 54, 0.22), transparent 36%),
+        var(--surface);
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-float);
+      position: relative;
+    }
+
+    .auth-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .circle-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      color: var(--ink);
+      font-size: 17px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease;
+      flex-shrink: 0;
+    }
+    .circle-btn:active { transform: scale(0.94); }
+    .circle-btn.dark {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.18);
+      color: #fff;
+    }
+    .circle-btn.danger {
+      background: var(--danger-bg);
+      border-color: rgba(220, 38, 38, 0.3);
+      color: var(--danger);
+    }
+
+    .auth-title {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 0 0 6px;
+    }
+
+    #authMsg {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0 0 14px;
+      line-height: 1.45;
+    }
+
+    .attempts-pill {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid rgba(220, 38, 38, 0.28);
+      border-radius: var(--radius-pill);
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    .attempts-dots {
+      display: inline-flex;
+      gap: 4px;
+      margin-left: 4px;
+    }
+    .attempts-dots span {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--danger);
+    }
+    .attempts-dots span.used {
+      background: rgba(220, 38, 38, 0.2);
+    }
+
+    #approvalSpinner {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .spinner-ring {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2.5px solid rgba(30, 32, 31, 0.16);
+      border-top-color: var(--ink);
+      animation: spin 0.8s linear infinite;
+      flex-shrink: 0;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    #pwdInput {
+      width: 100%;
+      padding: 13px 15px;
+      border-radius: 16px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--card);
+      color: var(--ink);
+      font-size: 16px;
+      outline: none;
+      margin-bottom: 12px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    #pwdInput:focus {
+      border-color: var(--ink);
+      background: var(--white);
+    }
+
+    .quick-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0 0 16px;
+      cursor: pointer;
+    }
+    .quick-row input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--ink);
+      margin: 0;
+    }
+
+    @keyframes shakeRed {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+    .pwd-error {
+      border-color: var(--danger) !important;
+      background: var(--danger-bg) !important;
+      color: #7f1d1d !important;
+      animation: shakeRed 0.4s ease;
+    }
+
+    /* ================= REMOTE STAGE (DARK) ================= */
+    #appWrap {
+      display: none;
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      flex-direction: column;
+      background: #05080f;
+      z-index: 30;
+    }
+    #videoArea {
+      width: 100%;
+      height: 48%;
+      background: #05080f;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      touch-action: none;
+    }
+    #videoStage {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform-origin: center center;
+      will-change: transform;
+    }
+    #appWrap.fullscreen-touch #videoArea {
+      height: 100%;
+      border-bottom: none;
+    }
+    #appWrap.fullscreen-touch #touchpadArea {
+      display: none;
+    }
+    #appWrap.kbd-open #videoArea {
+      flex: 1;
+      height: auto;
+      padding-bottom: 54px;
+    }
+    #appWrap.kbd-open #touchpadArea {
+      display: none;
+    }
+
+    #remoteVideo, #fallbackImg {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+    #fallbackImg {
+      display: none;
+      pointer-events: none;
+    }
+
+    /* Center Reticle (AnyDesk zoom lock) */
+    #zoomReticle {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 28px;
+      height: 28px;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      display: none;
+      z-index: 5;
+      opacity: 0.72;
+    }
+    #zoomReticle::before, #zoomReticle::after {
+      content: "";
+      position: absolute;
+      background: var(--accent);
+      border-radius: 2px;
+      box-shadow: 0 0 6px rgba(0, 0, 0, 0.75);
+    }
+    #zoomReticle::before {
+      width: 28px;
+      height: 2px;
+      left: 0;
+      top: 13px;
+    }
+    #zoomReticle::after {
+      width: 2px;
+      height: 28px;
+      top: 0;
+      left: 13px;
+    }
+
+    #status {
+      position: absolute;
+      top: max(10px, env(safe-area-inset-top));
+      left: 10px;
+      background: rgba(30, 32, 31, 0.82);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      font-size: 11px;
+      font-weight: 600;
+      color: #f4f5f0;
+      pointer-events: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      z-index: 8;
+    }
+    #status .s-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 6px var(--accent);
+    }
+
+    #zoomControls {
+      position: absolute;
+      top: max(10px, env(safe-area-inset-top));
+      right: 10px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(30, 32, 31, 0.82);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: var(--radius-pill);
+      padding: 3px;
+      z-index: 8;
+    }
+    #zoomControls button {
+      border: none;
+      background: transparent;
+      color: #f4f5f0;
+      font-size: 12px;
+      font-weight: 700;
+      min-width: 26px;
+      height: 24px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      padding: 0 7px;
+    }
+    #zoomControls button:active, #zoomControls button:hover {
+      background: var(--accent);
+      color: var(--ink);
+    }
+
+    #touchpadArea {
+      flex: 1;
+      width: 100%;
+      background: #0b101d;
+      position: relative;
+      touch-action: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 12px 12px max(12px, env(safe-area-inset-bottom));
+      user-select: none;
+    }
+    .tp-hint {
+      text-align: center;
+      font-size: 11px;
+      color: #64748b;
+      pointer-events: none;
+      padding: 0 6px;
+    }
+    .tp-divider {
+      position: absolute;
+      top: 38px;
+      bottom: 70px;
+      left: 50%;
+      width: 1px;
+      background: linear-gradient(to bottom, transparent, rgba(228, 249, 54, 0.16), transparent);
+      pointer-events: none;
+    }
+    .tp-buttons {
+      display: flex;
+      gap: 8px;
+      height: 46px;
+    }
+    .tp-btn {
+      flex: 1;
+      background: #131c31;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      color: #cbd5e1;
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .tp-btn:active {
+      background: #1e293b;
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* ================= RADIAL MENU (GRAPHITE + LIME) ================= */
+    #fabBtn {
+      position: fixed;
+      right: 18px;
+      bottom: max(72px, calc(env(safe-area-inset-bottom) + 64px));
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: var(--ink);
+      color: var(--accent);
+      border: 2px solid var(--accent);
+      font-size: 22px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.58);
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    #fabBtn.open {
+      transform: scale(0.92);
+      background: var(--accent);
+      color: var(--ink);
+    }
+    #radialMenu {
+      position: fixed;
+      right: 18px;
+      bottom: max(72px, calc(env(safe-area-inset-bottom) + 64px));
+      width: 54px;
+      height: 54px;
+      z-index: 49;
+      pointer-events: none;
+      display: none;
+    }
+    .radial-item {
+      position: absolute;
+      left: 4px;
+      top: 4px;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: var(--ink);
+      border: 1.5px solid rgba(228, 249, 54, 0.45);
+      color: #f4f5f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55);
+      transition: transform 0.14s cubic-bezier(0.2, 0.9, 0.3, 1.2), background 0.12s, border-color 0.12s, color 0.12s;
+      transform: translate(0, 0) scale(0.4);
+      opacity: 0;
+      cursor: pointer;
+    }
+    #radialMenu.active .radial-item { opacity: 1; }
+    .radial-item:hover, .radial-item.hovered {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--ink);
+      transform: translate(var(--tx), var(--ty)) scale(1.2) !important;
+      z-index: 52;
+    }
+    .radial-item[data-action="cancel"] {
+      background: #7f1d1d;
+      border-color: #ef4444;
+      color: #fff;
+    }
+    .radial-item[data-action="home"] {
+      border-color: rgba(239, 68, 68, 0.8);
+    }
+    #radialLabel {
+      position: fixed;
+      right: 18px;
+      bottom: max(236px, calc(env(safe-area-inset-bottom) + 228px));
+      background: rgba(30, 32, 31, 0.94);
+      border: 1.5px solid var(--accent);
+      color: #fff;
+      padding: 6px 13px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 700;
+      display: none;
+      z-index: 55;
+      pointer-events: none;
+    }
+
+    /* ================= KEYBOARDS ================= */
+    #kbdBar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: var(--ink);
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 8px 8px max(8px, env(safe-area-inset-bottom));
+      display: none;
+      gap: 6px;
+      z-index: 60;
+      align-items: center;
+    }
+    #kbdInput {
+      flex: 1;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: #111312;
+      color: #fff;
+      font-size: 15px;
+      outline: none;
+    }
+    .kbd-key {
+      background: #2f3231;
+      color: #fff;
+      border: none;
+      padding: 9px 11px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .kbd-key:active {
+      background: var(--accent);
+      color: var(--ink);
+    }
+
+    #pcKbdPanel {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: var(--ink);
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 10px 8px max(16px, env(safe-area-inset-bottom));
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      z-index: 65;
+    }
+    .pc-row {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+    }
+    .pc-key {
+      background: var(--surface);
+      color: var(--ink);
+      border: none;
+      border-radius: 8px;
+      padding: 11px 2px;
+      font-size: 11px;
+      font-weight: 800;
+      text-align: center;
+      cursor: pointer;
+    }
+    .pc-key:active {
+      background: var(--accent);
+      color: var(--ink);
+    }
+    .pc-key.dark {
+      background: #353837;
+      color: #f4f5f0;
+    }
+
+    /* ================= FILES & FOLDERS HUB (ORGANIC BENTO) ================= */
+    #toolsModal {
+      position: fixed;
+      inset: 0;
+      background: var(--surface);
+      color: var(--ink);
+      display: none;
+      flex-direction: column;
+      z-index: 120;
+      overflow: hidden;
+    }
+
+    .hub-header {
+      background: var(--graphite);
+      color: #fff;
+      padding: max(12px, env(safe-area-inset-top)) 16px 0;
+      flex-shrink: 0;
+    }
+    .hub-header-row {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .hub-header-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .hub-header-title h3 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .hub-header-title span {
+      display: block;
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.68);
+    }
+
+    /* Quick-Dir Timeline Strip with Lime Nodes */
+    .quick-dirs-strip {
+      max-width: 1100px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 6px 16px 0;
+      flex-shrink: 0;
+    }
+    .qd-track {
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      overflow-x: auto;
+      padding: 4px 2px 12px;
+      scrollbar-width: none;
+    }
+    .qd-track::-webkit-scrollbar { display: none; }
+    .qd-track::before {
+      content: "";
+      position: absolute;
+      left: 24px;
+      right: 24px;
+      top: 16px;
+      height: 2px;
+      background: rgba(31, 33, 32, 0.16);
+      z-index: 0;
+    }
+    .qd-node {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      padding: 0 4px;
+      min-width: 72px;
+      flex-shrink: 0;
+    }
+    .qd-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--white);
+      border: 2.5px solid var(--graphite);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .qd-node.active .qd-dot, .qd-node:hover .qd-dot {
+      background: var(--accent);
+      border-color: var(--ink);
+      transform: scale(1.1);
+    }
+    .qd-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .qd-node.active .qd-label {
+      color: var(--ink);
+    }
+
+    .qd-connector {
+      max-width: 1100px;
+      width: 100%;
+      height: 18px;
+      margin: -4px auto 2px;
+      padding: 0 16px;
+      flex-shrink: 0;
+      pointer-events: none;
+    }
+    .qd-connector svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .hub-content {
+      flex: 1;
+      overflow: hidden;
+      max-width: 1100px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 0 16px max(96px, calc(env(safe-area-inset-bottom) + 88px));
+      display: flex;
+      flex-direction: column;
+    }
+    .hub-section {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      overflow: hidden;
+      min-height: 0;
+    }
+    .hub-section.active {
+      display: flex;
+    }
+
+    /* Explore Controls */
+    .nav-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      flex-shrink: 0;
+    }
+    .nav-btn {
+      background: var(--card);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-pill);
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .nav-btn:active {
+      background: var(--accent);
+    }
+    #currentDirLabel {
+      flex: 1;
+      min-width: 120px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      padding: 0 6px;
+    }
+
+    .files-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.95fr);
+      gap: 12px;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+    }
+    @media (max-width: 760px) {
+      .files-layout {
+        grid-template-columns: 1fr;
+      }
+      #previewPane {
+        position: fixed;
+        inset: auto 12px max(86px, calc(env(safe-area-inset-bottom) + 78px)) 12px;
+        max-height: 62dvh !important;
+        z-index: 145;
+        display: none !important;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+        border: 1.5px solid var(--ink) !important;
+      }
+      #previewPane.mobile-open {
+        display: flex !important;
+      }
+    }
+
+    .files-pane {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 12px;
+      overflow-y: auto;
+      min-height: 0;
+      box-shadow: var(--shadow-soft);
+    }
+    #previewPane {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      background: var(--card);
+    }
+    #previewPane.has-preview {
+      justify-content: flex-start;
+      background: var(--white);
+    }
+
+    .file-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+      gap: 9px;
+    }
+    .file-tile {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 7px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      cursor: pointer;
+      overflow: hidden;
+      transition: transform 0.1s ease, border-color 0.15s ease;
+    }
+    .file-tile:hover {
+      border-color: var(--ink);
+    }
+    .file-tile:active {
+      transform: scale(0.96);
+    }
+    .file-thumb {
+      width: 100%;
+      height: 70px;
+      object-fit: cover;
+      border-radius: 11px;
+      background: var(--surface);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+    }
+    .file-name {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink);
+      width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .file-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 10px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      cursor: pointer;
+      border-radius: 12px;
+    }
+    .file-row:hover {
+      background: var(--card);
+    }
+    .file-row-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+      flex: 1;
+    }
+    .file-row-name {
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .file-row-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .dl-pill {
+      background: var(--ink);
+      color: #fff;
+      padding: 5px 10px;
+      border-radius: var(--radius-pill);
+      text-decoration: none;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    /* Send Section */
+    .upload-drop {
+      background: var(--white);
+      border: 2px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 28px 20px;
+      text-align: center;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .upload-drop:hover {
+      border-color: var(--ink);
+      background: var(--card);
+    }
+    .upload-icon {
+      width: 54px;
+      height: 54px;
+      border-radius: 18px;
+      background: var(--accent);
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+    }
+    #uploadProgressList {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow-y: auto;
+    }
+    .up-item {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 11px 14px;
+    }
+    .up-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .up-bar {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--surface);
+      overflow: hidden;
+    }
+    .up-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--ink);
+      border-radius: 999px;
+      transition: width 0.12s linear;
+    }
+    .up-bar-fill.done {
+      background: #16a34a;
+    }
+    .up-bar-fill.err {
+      background: var(--danger);
+    }
+
+    /* Clipboard Section */
+    #clipBox {
+      width: 100%;
+      flex: 1;
+      min-height: 140px;
+      max-height: 44dvh;
+      background: var(--white);
+      color: var(--ink);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      font-size: 14px;
+      line-height: 1.5;
+      resize: none;
+      outline: none;
+    }
+    #clipBox:focus {
+      border-color: var(--ink);
+    }
+    .clip-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    /* History Section */
+    #historyPane {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 10px 14px;
+      overflow-y: auto;
+      flex: 1;
+      box-shadow: var(--shadow-soft);
+    }
+    .hist-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 4px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .hist-row:last-child { border-bottom: none; }
+
+    /* Floating White Pill Dock */
+    .hub-dock {
+      position: fixed;
+      left: 50%;
+      bottom: max(16px, env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-pill);
+      padding: 6px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      box-shadow: var(--shadow-float);
+      z-index: 150;
+      max-width: calc(100vw - 24px);
+    }
+    .dock-item {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      border-radius: var(--radius-pill);
+      padding: 9px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .dock-item.active {
+      background: var(--ink);
+      color: #fff;
+    }
+    .dock-badge {
+      background: var(--accent);
+      color: var(--ink);
+      border-radius: var(--radius-pill);
+      padding: 1px 6px;
+      font-size: 10px;
+      font-weight: 800;
+      display: none;
+    }
+    .dock-badge.show {
+      display: inline-block;
+    }
+    @media (max-width: 440px) {
+      .dock-item {
+        padding: 9px 10px;
+        font-size: 11px;
+        gap: 4px;
+      }
+    }
+  </style>
 </head>
-<body style="background:#05080f;color:#fff;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;">
-  <div style="text-align:center;">
-    <h2>Arthur Remote</h2>
-    <p id="msg">Localizando túnel ativo...</p>
+<body>
+  <div id="toastAlert"></div>
+
+  <!-- ================= HOME SCREEN ================= -->
+  <section id="homeScreen" class="shell-screen">
+    <header class="organic-header">
+      <div class="header-top-row">
+        <div class="brand-mark">
+          <div class="brand-circle">AR</div>
+          <div style="min-width:0;">
+            <div class="brand-title">Arthur Remote</div>
+            <div class="brand-sub" id="tunnelSubtitle">Localizando computador...</div>
+          </div>
+        </div>
+        <nav class="header-pills">
+          <button class="h-pill active" onclick="showHome()">Computadores</button>
+          <button class="h-pill" onclick="openTools('explore')">Arquivos</button>
+          <button class="h-pill" onclick="refreshTunnelManual()">↻ Atualizar</button>
+        </nav>
+      </div>
+      <div class="header-curve-wrap">
+        <svg viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0,26 C200,66 420,4 660,30 C890,54 1060,8 1200,26 L1200,60 L0,60 Z" fill="#E6E7E1"></path>
+        </svg>
+      </div>
+    </header>
+
+    <main class="home-body">
+      <div id="installBanner">
+        <div class="inst-text">
+          <b>Instalar Arthur Remote como App</b>
+          Acesso rápido em tela cheia e portal sempre fixo.
+        </div>
+        <div class="inst-actions">
+          <button class="btn-accent" id="installAppBtn">Instalar</button>
+          <button class="btn-ghost-dark" id="dismissInstallBtn" title="Fechar">✕</button>
+        </div>
+      </div>
+
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <span class="metric-label">Status do Túnel</span>
+          <div class="metric-value">
+            <span class="status-dot" id="tunnelDot"></span>
+            <span id="tunnelStatusText">Verificando...</span>
+          </div>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label">PCs Salvos</span>
+          <div class="metric-value" id="savedCountText">0</div>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label">PC Ativo</span>
+          <div class="metric-value" id="activePcText">—</div>
+        </div>
+      </div>
+
+      <div id="tunnelAlertCard">
+        <div>
+          <div class="ta-title" id="tunnelAlertTitle">Túnel indisponível no momento</div>
+          <div class="ta-desc" id="tunnelAlertDesc">Verifique se o Arthur Remote está aberto no computador e tente atualizar.</div>
+        </div>
+        <button class="btn-refresh" onclick="refreshTunnelManual()">🔄 Atualizar Túnel</button>
+      </div>
+
+      <div class="home-bento">
+        <div class="bento-card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">Computadores Recentes</h2>
+              <p class="card-sub">Toque em um PC salvo para entrar direto</p>
+            </div>
+            <button class="btn-refresh" onclick="refreshTunnelManual()">🔄 Atualizar Túnel</button>
+          </div>
+          <div id="recentList" class="recent-list"></div>
+        </div>
+
+        <div class="bento-card tinted">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">Conectar por Código</h2>
+              <p class="card-sub">Informe os 4 dígitos exibidos no computador</p>
+            </div>
+          </div>
+          <input type="text" id="codeInput" maxlength="4" placeholder="0000" inputmode="numeric" autocomplete="one-time-code" />
+          <button class="btn-dark" style="width:100%;" onclick="connectByCode()">Conectar</button>
+          <div class="active-pc-shortcut" id="activePcShortcut">
+            <div>
+              <div style="font-weight:700;color:var(--ink);" id="shortcutPcName">PC Online</div>
+              <div style="color:var(--muted);" id="shortcutPcCode">Código ----</div>
+            </div>
+            <button class="btn-accent" id="shortcutConnectBtn">Entrar →</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </section>
+
+  <!-- ================= AUTH SCREEN ================= -->
+  <section id="authScreen" class="shell-screen">
+    <div class="auth-card">
+      <div class="auth-top">
+        <button class="circle-btn" onclick="endSession()" title="Voltar à Home">←</button>
+        <div class="brand-circle" style="width:36px;height:36px;font-size:15px;">AR</div>
+      </div>
+      <h2 class="auth-title" id="authTitle">Arthur Remote</h2>
+      <p id="authMsg">Conectando...</p>
+
+      <div id="approvalSpinner">
+        <div class="spinner-ring"></div>
+        <span>Aguardando aprovação no computador...</span>
+      </div>
+
+      <div id="attemptsPill" class="attempts-pill">
+        <span id="attemptsText">5 tentativas restantes</span>
+        <span class="attempts-dots" id="attemptsDots"></span>
+      </div>
+
+      <div id="pwdForm" style="display:none;">
+        <input type="password" id="pwdInput" placeholder="Digite a senha de acesso" autocomplete="current-password" />
+        <label class="quick-row">
+          <input type="checkbox" id="quickLoginChk" checked />
+          <span>Login rápido (conectar direto nas próximas vezes)</span>
+        </label>
+        <button class="btn-dark" style="width:100%;" onclick="sendAuth()">Conectar</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= REMOTE STAGE (DARK) ================= -->
+  <div id="appWrap">
+    <div id="videoArea">
+      <div id="videoStage">
+        <video id="remoteVideo" autoplay playsinline muted></video>
+        <img id="fallbackImg" alt="Tela remota" />
+      </div>
+      <div id="zoomReticle"></div>
+      <div id="status"><span class="s-dot"></span><span id="statusText">Conectado</span></div>
+      <div id="zoomControls">
+        <button type="button" onclick="adjustZoom(-0.5)" title="Reduzir zoom">−</button>
+        <button type="button" id="zoomResetBtn" onclick="resetZoom()" title="Resetar zoom">1x</button>
+        <button type="button" onclick="adjustZoom(0.5)" title="Aumentar zoom">+</button>
+      </div>
+    </div>
+
+    <div id="touchpadArea">
+      <div class="tp-hint">1 dedo: mover / tocar (esq. | dir.) • 2 dedos: scroll / dir. • 3 dedos ↑: Mission Control</div>
+      <div class="tp-divider"></div>
+      <div class="tp-buttons">
+        <div class="tp-btn" ontouchstart="event.preventDefault();sendInput({cmd:'click',button:'left'})" onclick="sendInput({cmd:'click',button:'left'})">Clique Esquerdo</div>
+        <div class="tp-btn" ontouchstart="event.preventDefault();sendInput({cmd:'click',button:'right'})" onclick="sendInput({cmd:'click',button:'right'})">Botão Direito</div>
+      </div>
+    </div>
   </div>
+
+  <button id="fabBtn" aria-label="Menu rápido">⚙️</button>
+  <div id="radialLabel"></div>
+  <div id="radialMenu">
+    <div class="radial-item" data-ring="0" data-action="cancel" data-label="✕ Cancelar" style="--tx:0px;--ty:0px;">✕</div>
+    <div class="radial-item" data-ring="1" data-action="keyboard" data-label="⌨️ Teclado Celular">⌨️</div>
+    <div class="radial-item" data-ring="1" data-action="pckbd" data-label="🎹 Teclado PC (F1-F12)">🎹</div>
+    <div class="radial-item" data-ring="1" data-action="mode" data-label="👆 Alternar Touch / Touchpad">👆</div>
+    <div class="radial-item" data-ring="1" data-action="tools" data-label="📁 Arquivos & Clipboard">📁</div>
+    <div class="radial-item" data-ring="2" data-action="force" data-label="🔄 Forçar Imagem">🔄</div>
+    <div class="radial-item" data-ring="2" data-action="quality" data-label="⚡ Trocar Qualidade">⚡</div>
+    <div class="radial-item" data-ring="2" data-action="zoom" data-label="🔍 Resetar Zoom">🔍</div>
+    <div class="radial-item" data-ring="2" data-action="home" data-label="🚪 Encerrar (Home)">🚪</div>
+  </div>
+
+  <div id="kbdBar">
+    <input type="text" id="kbdInput" placeholder="Digite aqui..." autocomplete="off" />
+    <button class="kbd-key" onclick="sendInput({cmd:'key',code:'backspace'})">⌫</button>
+    <button class="kbd-key" onclick="sendInput({cmd:'key',code:'enter'})">↵</button>
+    <button class="kbd-key" onclick="toggleKeyboard()">✕</button>
+  </div>
+
+  <div id="pcKbdPanel">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+      <span style="font-size:12px;color:#e6e7e1;font-weight:700;">Teclado Mac / PC</span>
+      <button class="kbd-key" onclick="togglePcKeyboard()">✕ Fechar</button>
+    </div>
+    <div class="pc-row">
+      <button class="pc-key dark" onclick="sendInput({cmd:'key',code:'esc'})">ESC</button>
+      <button class="pc-key" onclick="sendInput({cmd:'key',code:'f1'})">F1</button>
+      <button class="pc-key" onclick="sendInput({cmd:'key',code:'f2'})">F2</button>
+      <button class="pc-key" onclick="sendInput({cmd:'key',code:'f3'})">F3</button>
+      <button class="pc-key" onclick="sendInput({cmd:'key',code:'f4'})">F4</button>
+      <button class="pc-key" onclick="sendInput({cmd:'key',code:'f5'})">F5</button>
+      <button class="pc-key" onclick="sendInput({cmd:'key',code:'f6'})">F6</button>
+    </div>
+    <div class="pc-row">
+      <button class="pc-key dark" onclick="sendInput({cmd:'key',code:'tab'})">TAB</button>
+      <button class="pc-key" onclick="sendInput({cmd:'key',code:'f7'})">F7</button>
+      <button class="pc-key" onclick="sendInput({cmd:'key',code:'f8'})">F8</button>
+      <button class="pc-key" onclick="sendInput({cmd:'key',code:'f9'})">F9</button>
+      <button class="pc-key" onclick="sendInput({cmd:'key',code:'f10'})">F10</button>
+      <button class="pc-key" onclick="sendInput({cmd:'key',code:'f11'})">F11</button>
+      <button class="pc-key" onclick="sendInput({cmd:'key',code:'f12'})">F12</button>
+    </div>
+    <div class="pc-row">
+      <button class="pc-key dark" onclick="sendInput({cmd:'key',code:'caps'})">CAPS</button>
+      <button class="pc-key dark" onclick="sendInput({cmd:'key',code:'ctrl'})">CTRL</button>
+      <button class="pc-key dark" onclick="sendInput({cmd:'key',code:'opt'})">OPT</button>
+      <button class="pc-key dark" onclick="sendInput({cmd:'key',code:'win'})">CMD</button>
+      <button class="pc-key dark" onclick="sendInput({cmd:'key',code:'del'})">DEL</button>
+      <button class="pc-key dark" onclick="sendInput({cmd:'key',code:'backspace'})">⌫</button>
+      <button class="pc-key dark" onclick="sendInput({cmd:'key',code:'enter'})">↵</button>
+    </div>
+    <div class="pc-row">
+      <button class="pc-key dark" onclick="sendInput({cmd:'key',code:'copy'})">COPY</button>
+      <button class="pc-key dark" onclick="sendInput({cmd:'key',code:'paste'})">PASTE</button>
+      <button class="pc-key dark" onclick="sendInput({cmd:'key',code:'home'})">HOME</button>
+      <button class="pc-key dark" onclick="sendInput({cmd:'key',code:'end'})">END</button>
+      <button class="pc-key dark" onclick="sendInput({cmd:'key',code:'pgup'})">PGUP</button>
+      <button class="pc-key" onclick="sendInput({cmd:'key',code:'up'})">▲</button>
+      <button class="pc-key dark" onclick="sendInput({cmd:'key',code:'pgdn'})">PGDN</button>
+    </div>
+    <div class="pc-row">
+      <div></div><div></div><div></div><div></div>
+      <button class="pc-key" onclick="sendInput({cmd:'key',code:'left'})">◀</button>
+      <button class="pc-key" onclick="sendInput({cmd:'key',code:'down'})">▼</button>
+      <button class="pc-key" onclick="sendInput({cmd:'key',code:'right'})">▶</button>
+    </div>
+  </div>
+
+  <!-- ================= CENTRAL DE ARQUIVOS & PASTAS ================= -->
+  <div id="toolsModal">
+    <header class="hub-header">
+      <div class="hub-header-row">
+        <div class="hub-header-title">
+          <div class="brand-circle" style="width:36px;height:36px;font-size:16px;">📁</div>
+          <div>
+            <h3>Arquivos &amp; Pastas</h3>
+            <span id="hubTunnelBadge">Portal conectado</span>
+          </div>
+        </div>
+        <button class="circle-btn dark" onclick="closeTools()" title="Fechar">✕</button>
+      </div>
+      <div class="header-curve-wrap" style="height:26px;margin-top:10px;">
+        <svg viewBox="0 0 1200 44" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0,20 C240,48 480,2 720,26 C940,46 1090,10 1200,22 L1200,44 L0,44 Z" fill="#E6E7E1"></path>
+        </svg>
+      </div>
+    </header>
+
+    <div class="quick-dirs-strip" id="quickDirsWrap">
+      <div class="qd-track" id="quickDirsTrack"></div>
+    </div>
+    <div class="qd-connector" id="quickDirsConnector">
+      <svg viewBox="0 0 1000 24" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M60,0 C60,18 220,4 320,22" fill="none" stroke="rgba(31,33,32,0.18)" stroke-width="2" stroke-linecap="round"></path>
+        <circle cx="320" cy="21" r="3.5" fill="#E4F936" stroke="#1E201F" stroke-width="1.5"></circle>
+      </svg>
+    </div>
+
+    <div class="hub-content">
+      <!-- Explorar -->
+      <section class="hub-section active" id="secExplore">
+        <div class="nav-bar">
+          <button class="nav-btn" onclick="navBack()" title="Voltar">◀</button>
+          <button class="nav-btn" onclick="navForward()" title="Avançar">▶</button>
+          <button class="nav-btn" onclick="loadDir('', true)" title="Início">🏠</button>
+          <span id="currentDirLabel">~</span>
+          <button class="nav-btn" id="viewModeBtn" onclick="toggleGalleryMode()">☰ Lista</button>
+        </div>
+        <div class="files-layout">
+          <div class="files-pane" id="filesList">Carregando...</div>
+          <div class="files-pane" id="previewPane">
+            <div>
+              <div style="font-size:28px;margin-bottom:8px;">👁️</div>
+              <div style="font-weight:700;color:var(--ink);margin-bottom:4px;">Quick Look</div>
+              <div>Selecione um arquivo para visualizar ou baixar</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Enviar -->
+      <section class="hub-section" id="secSend">
+        <label class="upload-drop" for="fileUploadInput">
+          <div class="upload-icon">⬆️</div>
+          <div style="font-size:16px;font-weight:800;color:var(--ink);">Celular → PC</div>
+          <div style="font-size:13px;color:var(--muted);">Toque para escolher um ou vários arquivos</div>
+          <span class="btn-dark" style="margin-top:6px;padding:10px 18px;font-size:13px;pointer-events:none;">Selecionar arquivos</span>
+          <input type="file" id="fileUploadInput" multiple onchange="uploadFile()" style="display:none;" />
+        </label>
+        <div id="uploadProgressList"></div>
+      </section>
+
+      <!-- Clipboard -->
+      <section class="hub-section" id="secClipboard">
+        <div style="font-size:13px;color:var(--muted);margin-bottom:8px;font-weight:600;">Área de Transferência (PC ↔ Celular)</div>
+        <textarea id="clipBox" placeholder="O texto copiado do computador ou celular aparecerá aqui..."></textarea>
+        <div class="clip-actions">
+          <button class="btn-refresh" style="justify-content:center;padding:13px 16px;font-size:13px;" onclick="pullClipboard()">⬇️ Pegar do PC</button>
+          <button class="btn-dark" onclick="pushClipboard()">⬆️ Enviar p/ PC</button>
+        </div>
+      </section>
+
+      <!-- Histórico -->
+      <section class="hub-section" id="secHistory">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <span style="font-size:13px;color:var(--muted);font-weight:600;">Transferências Recentes</span>
+          <button class="nav-btn" onclick="loadHistory()">↻ Atualizar</button>
+        </div>
+        <div id="historyPane">Carregando...</div>
+      </section>
+    </div>
+
+    <nav class="hub-dock" aria-label="Seções de arquivos">
+      <button class="dock-item active" data-tab="explore" onclick="switchHubTab('explore')">
+        📁 Explorar
+      </button>
+      <button class="dock-item" data-tab="send" onclick="switchHubTab('send')">
+        ⬆️ Enviar <span class="dock-badge" id="sendBadge">0</span>
+      </button>
+      <button class="dock-item" data-tab="clipboard" onclick="switchHubTab('clipboard')">
+        📋 Clipboard
+      </button>
+      <button class="dock-item" data-tab="history" onclick="switchHubTab('history')">
+        🕒 Histórico <span class="dock-badge" id="histBadge">0</span>
+      </button>
+    </nav>
+  </div>
+
   <script>
-    fetch('https://api.github.com/repos/valadares0/arthur-remote-portal/contents/url.json?t=' + Date.now(), { cache: 'no-store' })
-      .then((r) => r.json())
-      .then((d) => {
-        const info = JSON.parse(atob(d.content.replace(/\n/g, '')));
-        if (info && info.url) {
-          location.replace(info.url);
+    /* ================= PWA SERVICE WORKER ================= */
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    let deferredInstallPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      if (!localStorage.getItem('arthur_install_dismissed')) {
+        document.getElementById('installBanner').style.display = 'flex';
+      }
+    });
+    document.getElementById('installAppBtn').addEventListener('click', async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice.catch(() => {});
+      deferredInstallPrompt = null;
+      document.getElementById('installBanner').style.display = 'none';
+    });
+    document.getElementById('dismissInstallBtn').addEventListener('click', () => {
+      localStorage.setItem('arthur_install_dismissed', '1');
+      document.getElementById('installBanner').style.display = 'none';
+    });
+
+    /* ================= HELPERS ================= */
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function decodeBase64Utf8(b64) {
+      const bin = atob(b64.replace(/\s+/g, ''));
+      const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+      return new TextDecoder().decode(bytes);
+    }
+
+    function formatBytes(bytes) {
+      if (!Number.isFinite(bytes) || bytes < 0) return '';
+      if (bytes < 1024) return `${bytes} B`;
+      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+      if (bytes < 1024 * 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+      return `${(bytes / (1024 * 1024 * 1024)).toFixed(2)} GB`;
+    }
+
+    let toastTimer = null;
+    function showToast(htmlContent, variant = 'info', durationMs = 3500) {
+      const toast = document.getElementById('toastAlert');
+      toast.className = variant;
+      toast.innerHTML = htmlContent;
+      toast.style.display = 'flex';
+      if (toastTimer) clearTimeout(toastTimer);
+      if (durationMs > 0) {
+        toastTimer = setTimeout(() => { toast.style.display = 'none'; }, durationMs);
+      }
+    }
+
+    async function fetchWithTimeout(url, options = {}, timeoutMs = 4000) {
+      const controller = new AbortController();
+      const id = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        return await fetch(url, { ...options, signal: controller.signal });
+      } finally {
+        clearTimeout(id);
+      }
+    }
+
+    /* ================= DEVICE & SAVED PCS ================= */
+    const initialParams = new URLSearchParams(location.search);
+    const initialToken = initialParams.get('token') || '';
+    const initialCode = initialParams.get('code') || '';
+
+    let deviceId = localStorage.getItem('arthur_device_id');
+    if (!deviceId) {
+      deviceId = (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now());
+      localStorage.setItem('arthur_device_id', deviceId);
+    }
+
+    function getSavedPcs() {
+      try { return JSON.parse(localStorage.getItem('arthur_saved_pcs') || '[]'); } catch { return []; }
+    }
+
+    function savePc(pcInfo) {
+      const list = getSavedPcs().filter((p) => p.code !== pcInfo.code);
+      list.unshift(pcInfo);
+      localStorage.setItem('arthur_saved_pcs', JSON.stringify(list.slice(0, 10)));
+      updateHomeMetrics();
+    }
+
+    function removePc(code, event) {
+      if (event) event.stopPropagation();
+      const list = getSavedPcs().filter((p) => p.code !== code);
+      localStorage.setItem('arthur_saved_pcs', JSON.stringify(list));
+      renderHomeList();
+      updateHomeMetrics();
+    }
+
+    /* ================= TUNNEL DISCOVERY (NO REDIRECT!) ================= */
+    const PORTAL_URL_JSON = 'https://api.github.com/repos/valadares0/arthur-remote-portal/contents/url.json';
+    const isGithubPages = location.hostname.endsWith('github.io');
+
+    let API_BASE = isGithubPages ? '' : location.origin;
+    let WS_BASE = isGithubPages
+      ? ''
+      : `${location.protocol === 'https:' ? 'wss:' : 'ws:'}//${location.host}`;
+    let tunnelStatus = 'checking'; // 'checking' | 'online' | 'offline'
+    let activeTunnelInfo = null;
+    let tunnelResolvedOnce = false;
+
+    function apiUrl(path) {
+      const cleanPath = path.startsWith('/') ? path : `/${path}`;
+      if (!API_BASE) return cleanPath;
+      return `${API_BASE}${cleanPath}`;
+    }
+
+    function updateHomeMetrics() {
+      const dot = document.getElementById('tunnelDot');
+      const statusText = document.getElementById('tunnelStatusText');
+      const subtitle = document.getElementById('tunnelSubtitle');
+      const savedCount = document.getElementById('savedCountText');
+      const activePcText = document.getElementById('activePcText');
+      const alertCard = document.getElementById('tunnelAlertCard');
+      const shortcut = document.getElementById('activePcShortcut');
+      const hubBadge = document.getElementById('hubTunnelBadge');
+
+      savedCount.textContent = String(getSavedPcs().length);
+
+      dot.classList.remove('online', 'offline');
+      if (tunnelStatus === 'online') {
+        dot.classList.add('online');
+        statusText.textContent = 'Online';
+        subtitle.textContent = activeTunnelInfo?.machineName
+          ? `Túnel ativo • ${activeTunnelInfo.machineName}`
+          : 'Túnel ativo e pronto';
+        hubBadge.textContent = activeTunnelInfo?.machineName
+          ? `Online • ${activeTunnelInfo.machineName}`
+          : 'Online';
+        alertCard.style.display = 'none';
+      } else if (tunnelStatus === 'offline') {
+        dot.classList.add('offline');
+        statusText.textContent = 'Offline';
+        subtitle.textContent = 'Computador desconectado';
+        hubBadge.textContent = 'Offline / Desligado';
+        alertCard.style.display = 'flex';
+      } else {
+        statusText.textContent = 'Verificando...';
+        subtitle.textContent = 'Localizando túnel...';
+        hubBadge.textContent = 'Verificando...';
+        alertCard.style.display = 'none';
+      }
+
+      if (activeTunnelInfo && (activeTunnelInfo.machineName || activeTunnelInfo.machineCode)) {
+        const label = activeTunnelInfo.machineName || `PC ${activeTunnelInfo.machineCode}`;
+        activePcText.textContent = activeTunnelInfo.machineCode
+          ? `${label} (${activeTunnelInfo.machineCode})`
+          : label;
+        if (activeTunnelInfo.machineCode && tunnelStatus === 'online') {
+          document.getElementById('shortcutPcName').textContent = label;
+          document.getElementById('shortcutPcCode').textContent = `Código ${activeTunnelInfo.machineCode}`;
+          document.getElementById('shortcutConnectBtn').onclick = () => connectToMachine(activeTunnelInfo.machineCode);
+          shortcut.style.display = 'flex';
         } else {
-          document.getElementById('msg').textContent = 'Nenhum túnel ativo encontrado.';
+          shortcut.style.display = 'none';
         }
-      })
-      .catch(() => {
-        location.replace("https://reaching-barbie-range-median.trycloudflare.com/?code=6528");
+      } else {
+        activePcText.textContent = '—';
+        shortcut.style.display = 'none';
+      }
+    }
+
+    async function resolveTunnel() {
+      tunnelStatus = 'checking';
+      updateHomeMetrics();
+
+      try {
+        if (isGithubPages) {
+          const res = await fetchWithTimeout(`${PORTAL_URL_JSON}?t=${Date.now()}`, { cache: 'no-store' }, 6000);
+          if (!res.ok) throw new Error('url.json inacessível');
+          const d = await res.json();
+          const info = JSON.parse(decodeBase64Utf8(d.content || ''));
+          if (!info || !info.url) throw new Error('URL do túnel ausente');
+          API_BASE = String(info.url).replace(/\/+$/, '');
+          WS_BASE = API_BASE.replace(/^http/i, 'ws');
+          activeTunnelInfo = info;
+
+          try {
+            const ping = await fetchWithTimeout(apiUrl('/health'), { cache: 'no-store' }, 4000);
+            tunnelStatus = ping.ok ? 'online' : 'offline';
+          } catch {
+            tunnelStatus = 'offline';
+          }
+        } else {
+          API_BASE = location.origin;
+          WS_BASE = `${location.protocol === 'https:' ? 'wss:' : 'ws:'}//${location.host}`;
+          let ok = false;
+          try {
+            const infoRes = await fetchWithTimeout(apiUrl('/info'), { cache: 'no-store' }, 4000);
+            if (infoRes.ok) {
+              const info = await infoRes.json();
+              activeTunnelInfo = info;
+              ok = true;
+            }
+          } catch {}
+          if (!ok) {
+            try {
+              const healthRes = await fetchWithTimeout(apiUrl('/health'), { cache: 'no-store' }, 4000);
+              ok = healthRes.ok;
+            } catch {}
+          }
+          tunnelStatus = ok ? 'online' : 'offline';
+        }
+      } catch {
+        tunnelStatus = 'offline';
+        document.getElementById('tunnelAlertTitle').textContent = 'Não foi possível localizar o túnel';
+        document.getElementById('tunnelAlertDesc').textContent = 'Confirme se o Arthur Remote está aberto no computador e conectado à internet.';
+      }
+
+      if (tunnelStatus === 'offline') {
+        document.getElementById('tunnelAlertTitle').textContent = 'Computador Offline ou Desligado';
+        document.getElementById('tunnelAlertDesc').textContent = 'O túnel não respondeu ao ping rápido. Abra o app no Mac/PC e clique em Atualizar Túnel.';
+      }
+
+      tunnelResolvedOnce = true;
+      updateHomeMetrics();
+      return tunnelStatus === 'online';
+    }
+
+    async function refreshTunnelManual() {
+      showToast('Atualizando endereço do túnel...', 'info', 2000);
+      const ok = await resolveTunnel();
+      if (ok) {
+        showToast('Túnel online e atualizado!', 'success', 2400);
+      } else {
+        showToast('Túnel offline ou não encontrado.', 'error', 3200);
+      }
+    }
+
+    /* ================= HOME / SPA NAVIGATION ================= */
+    function renderHomeList() {
+      const list = getSavedPcs();
+      const container = document.getElementById('recentList');
+      if (!list.length) {
+        container.innerHTML = '<div class="empty-state">Nenhum computador salvo ainda. Digite o código de 4 dígitos ao lado para começar.</div>';
+        return;
+      }
+      container.innerHTML = list.map((p) => {
+        const safeName = escapeHtml(p.name || `PC ${p.code}`);
+        const safeCode = escapeHtml(p.code);
+        const quickBadge = p.quick ? '<span class="badge-lime">⚡ Login rápido</span>' : '';
+        return `
+          <div class="pc-card" data-code="${safeCode}">
+            <div class="pc-info">
+              <div class="pc-avatar">🖥️</div>
+              <div class="pc-meta">
+                <div class="pc-name">${safeName}</div>
+                <div class="pc-sub">
+                  <span>Código: <b>${safeCode}</b></span>
+                  ${quickBadge}
+                </div>
+              </div>
+            </div>
+            <div class="pc-actions">
+              <button type="button" class="pc-enter-btn">Entrar →</button>
+              <button type="button" class="pc-remove-btn" title="Remover" data-remove="${safeCode}">×</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.pc-card').forEach((card) => {
+        const code = card.dataset.code;
+        card.addEventListener('click', () => connectToMachine(code));
       });
+      container.querySelectorAll('[data-remove]').forEach((btn) => {
+        btn.addEventListener('click', (e) => removePc(btn.dataset.remove, e));
+      });
+    }
+
+    function showHome() {
+      document.body.classList.remove('remote-active');
+      document.getElementById('appWrap').style.display = 'none';
+      document.getElementById('fabBtn').style.display = 'none';
+      document.getElementById('radialMenu').style.display = 'none';
+      document.getElementById('radialLabel').style.display = 'none';
+      document.getElementById('kbdBar').style.display = 'none';
+      document.getElementById('pcKbdPanel').style.display = 'none';
+      document.getElementById('authScreen').style.display = 'none';
+      document.getElementById('homeScreen').style.display = 'flex';
+      closeTools();
+      renderHomeList();
+      updateHomeMetrics();
+    }
+
+    function connectByCode() {
+      const code = document.getElementById('codeInput').value.replace(/\D/g, '').trim();
+      if (code.length !== 4) {
+        showToast('Digite um código válido de 4 dígitos.', 'error', 2600);
+        return;
+      }
+      connectToMachine(code);
+    }
+
+    document.getElementById('codeInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') connectByCode();
+    });
+    document.getElementById('pwdInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') sendAuth();
+    });
+
+    /* ================= WEBSOCKET & WEBRTC STATE ================= */
+    let ws = null;
+    let pc = null;
+    let hasWebRtcVideo = false;
+    let currentMachine = null;
+    let lastEnteredPwd = '';
+    let remainingAttempts = 5;
+    let remoteScreenW = 1440;
+    let remoteScreenH = 900;
+
+    let touchMode = window.innerWidth > 768 && !('ontouchstart' in window && navigator.maxTouchPoints > 0);
+    if (touchMode) {
+      document.getElementById('appWrap').classList.add('fullscreen-touch');
+    }
+
+    function closeActiveConnection() {
+      if (ws) {
+        try {
+          ws.onclose = null;
+          ws.onerror = null;
+          ws.onmessage = null;
+          ws.close();
+        } catch {}
+        ws = null;
+      }
+      if (pc) {
+        try {
+          pc.ontrack = null;
+          pc.onicecandidate = null;
+          pc.close();
+        } catch {}
+        pc = null;
+      }
+      const video = document.getElementById('remoteVideo');
+      if (video && video.srcObject) {
+        video.srcObject = null;
+      }
+      const fallback = document.getElementById('fallbackImg');
+      if (fallback) {
+        fallback.src = '';
+        fallback.style.display = 'none';
+      }
+      hasWebRtcVideo = false;
+    }
+
+    function createPeerConnection() {
+      const conn = new RTCPeerConnection({
+        iceServers: [
+          { urls: 'stun:stun.l.google.com:19302' },
+          {
+            urls: 'turn:a.relay.metered.ca:80',
+            username: 'e8dd65b92f6dde43c1230a1e',
+            credential: 'm+P/8y3fJ7kP0d3k'
+          },
+          {
+            urls: 'turn:a.relay.metered.ca:443?transport=tcp',
+            username: 'e8dd65b92f6dde43c1230a1e',
+            credential: 'm+P/8y3fJ7kP0d3k'
+          }
+        ]
+      });
+
+      conn.ontrack = (e) => {
+        hasWebRtcVideo = true;
+        enterRemoteStage();
+        document.getElementById('fallbackImg').style.display = 'none';
+        const v = document.getElementById('remoteVideo');
+        v.style.display = 'block';
+        v.srcObject = e.streams[0];
+      };
+
+      conn.onicecandidate = (e) => {
+        if (e.candidate && ws && ws.readyState === 1) {
+          ws.send(JSON.stringify({ type: 'ice', candidate: e.candidate }));
+        }
+      };
+
+      return conn;
+    }
+
+    function enterRemoteStage() {
+      document.body.classList.add('remote-active');
+      document.getElementById('homeScreen').style.display = 'none';
+      document.getElementById('authScreen').style.display = 'none';
+      document.getElementById('appWrap').style.display = 'flex';
+      document.getElementById('fabBtn').style.display = 'flex';
+      updateStatusBadge();
+    }
+
+    function updateAttemptsUi(remaining) {
+      const pill = document.getElementById('attemptsPill');
+      const txt = document.getElementById('attemptsText');
+      const dots = document.getElementById('attemptsDots');
+      if (typeof remaining !== 'number') {
+        pill.style.display = 'none';
+        return;
+      }
+      remainingAttempts = Math.max(0, Math.min(5, remaining));
+      pill.style.display = 'inline-flex';
+      txt.textContent = remainingAttempts > 0
+        ? `${remainingAttempts} tentativa${remainingAttempts > 1 ? 's' : ''} restante${remainingAttempts > 1 ? 's' : ''}`
+        : 'Bloqueado temporariamente (5 min)';
+      dots.innerHTML = Array.from({ length: 5 }, (_, i) =>
+        `<span class="${i < remainingAttempts ? '' : 'used'}"></span>`
+      ).join('');
+    }
+
+    async function connectToMachine(code, tokenVal = '') {
+      closeActiveConnection();
+      resetZoom();
+      currentMachine = null;
+      lastEnteredPwd = '';
+      remainingAttempts = 5;
+      updateAttemptsUi(null);
+
+      document.body.classList.remove('remote-active');
+      document.getElementById('homeScreen').style.display = 'none';
+      document.getElementById('appWrap').style.display = 'none';
+      document.getElementById('fabBtn').style.display = 'none';
+      document.getElementById('authScreen').style.display = 'flex';
+      document.getElementById('authTitle').textContent = code ? `PC ${code}` : 'Arthur Remote';
+      const authMsg = document.getElementById('authMsg');
+      authMsg.style.color = 'var(--muted)';
+      authMsg.textContent = 'Conectando ao túnel...';
+      document.getElementById('pwdForm').style.display = 'none';
+      document.getElementById('approvalSpinner').style.display = 'none';
+      document.getElementById('pwdInput').value = '';
+
+      if (!WS_BASE) {
+        await resolveTunnel();
+      }
+      if (!WS_BASE) {
+        authMsg.style.color = 'var(--danger)';
+        authMsg.textContent = 'Túnel não encontrado. Volte à Home e clique em Atualizar Túnel.';
+        return;
+      }
+
+      const qs = new URLSearchParams();
+      if (tokenVal) qs.set('token', tokenVal);
+      if (code) qs.set('code', code);
+      qs.set('deviceId', deviceId);
+      const wsUrl = `${WS_BASE}/?${qs.toString()}`;
+
+      pc = createPeerConnection();
+      ws = new WebSocket(wsUrl);
+
+      ws.onmessage = async (event) => {
+        let msg;
+        try {
+          msg = JSON.parse(event.data);
+        } catch {
+          return;
+        }
+
+        if (msg.type === 'error') {
+          authMsg.style.color = 'var(--danger)';
+          authMsg.textContent = msg.message || 'Erro ao conectar.';
+          document.getElementById('approvalSpinner').style.display = 'none';
+        } else if (msg.type === 'approval_pending') {
+          document.getElementById('pwdForm').style.display = 'none';
+          document.getElementById('approvalSpinner').style.display = 'flex';
+          authMsg.style.color = 'var(--muted)';
+          authMsg.textContent = msg.message || 'Aguardando aprovação no computador...';
+        } else if (msg.type === 'auth_required') {
+          if (msg.screenWidth) remoteScreenW = Number(msg.screenWidth) || 1440;
+          if (msg.screenHeight) remoteScreenH = Number(msg.screenHeight) || 900;
+          currentMachine = { code: msg.machineCode || code, name: msg.machineName || `PC ${code}` };
+          document.getElementById('authTitle').textContent = currentMachine.name;
+          document.getElementById('approvalSpinner').style.display = 'none';
+          const saved = getSavedPcs().find((p) => p.code === currentMachine.code);
+          if (msg.required && saved && saved.quick && saved.pwd) {
+            lastEnteredPwd = saved.pwd;
+            authMsg.textContent = 'Autenticando com login rápido...';
+            ws.send(JSON.stringify({ type: 'auth', password: saved.pwd, device: navigator.platform || 'Celular' }));
+          } else if (msg.required) {
+            authMsg.style.color = 'var(--muted)';
+            authMsg.textContent = `${currentMachine.name} (${currentMachine.code}) — Digite a senha de acesso:`;
+            document.getElementById('pwdForm').style.display = 'block';
+            setTimeout(() => document.getElementById('pwdInput').focus(), 100);
+          } else {
+            savePc({ code: currentMachine.code, name: currentMachine.name, quick: true, pwd: '' });
+            authMsg.textContent = 'Iniciando transmissão...';
+            ws.send(JSON.stringify({ type: 'viewer_ready', device: navigator.platform || 'Celular' }));
+          }
+        } else if (msg.type === 'auth_ok') {
+          if (msg.screenWidth) remoteScreenW = Number(msg.screenWidth) || remoteScreenW;
+          if (msg.screenHeight) remoteScreenH = Number(msg.screenHeight) || remoteScreenH;
+          document.getElementById('approvalSpinner').style.display = 'none';
+          updateAttemptsUi(null);
+          const quick = document.getElementById('quickLoginChk').checked;
+          if (currentMachine) {
+            savePc({ code: currentMachine.code, name: currentMachine.name, quick, pwd: quick ? lastEnteredPwd : '' });
+          }
+          authMsg.style.color = 'var(--muted)';
+          authMsg.textContent = 'Autenticado! Carregando tela...';
+          ws.send(JSON.stringify({ type: 'viewer_ready', device: navigator.platform || 'Celular' }));
+        } else if (msg.type === 'auth_fail') {
+          document.getElementById('approvalSpinner').style.display = 'none';
+          document.getElementById('pwdForm').style.display = 'block';
+          authMsg.textContent = msg.message || 'Senha incorreta.';
+          authMsg.style.color = 'var(--danger)';
+          const rem = typeof msg.remaining === 'number' ? msg.remaining : Math.max(0, remainingAttempts - 1);
+          updateAttemptsUi(rem);
+          const inp = document.getElementById('pwdInput');
+          inp.classList.remove('pwd-error');
+          void inp.offsetWidth;
+          inp.classList.add('pwd-error');
+          setTimeout(() => inp.classList.remove('pwd-error'), 750);
+          showToast(escapeHtml(msg.message || 'Senha incorreta.'), 'error', 3200);
+        } else if (msg.type === 'offer') {
+          if (!pc) return;
+          await pc.setRemoteDescription(msg.offer);
+          const answer = await pc.createAnswer();
+          await pc.setLocalDescription(answer);
+          ws.send(JSON.stringify({ type: 'answer', answer }));
+        } else if (msg.type === 'ice' && msg.candidate) {
+          if (!pc) return;
+          try { await pc.addIceCandidate(msg.candidate); } catch {}
+        } else if (msg.type === 'frame' && !hasWebRtcVideo) {
+          enterRemoteStage();
+          const img = document.getElementById('fallbackImg');
+          img.style.display = 'block';
+          document.getElementById('remoteVideo').style.display = 'none';
+          img.src = msg.frame;
+        } else if (msg.type === 'clipboard_data') {
+          document.getElementById('clipBox').value = msg.text || '';
+        } else if (msg.type === 'clipboard_sync' && msg.text) {
+          document.getElementById('clipBox').value = msg.text;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(msg.text).catch(() => {});
+          }
+        } else if (msg.type === 'push_file_to_viewers' && msg.path) {
+          showToast(
+            `📁 Arquivo do PC: <b>${escapeHtml(msg.name)}</b> <a href="${apiUrl('/download?path=' + encodeURIComponent(msg.path))}" target="_blank" rel="noopener">Baixar</a>`,
+            'info',
+            12000
+          );
+          updateHistoryBadge();
+        } else if (msg.type === 'request_mobile_file') {
+          showToast(
+            `📲 O computador pediu arquivos <button type="button" onclick="openTools('send');document.getElementById('fileUploadInput').click();document.getElementById('toastAlert').style.display='none';">Autorizar e Escolher</button>`,
+            'success',
+            15000
+          );
+        }
+      };
+
+      ws.onerror = () => {
+        if (document.getElementById('authScreen').style.display === 'flex') {
+          authMsg.style.color = 'var(--danger)';
+          authMsg.textContent = 'Falha na conexão com o computador. Tente Atualizar Túnel.';
+          tunnelStatus = 'offline';
+          updateHomeMetrics();
+        }
+      };
+
+      ws.onclose = (ev) => {
+        if (document.getElementById('authScreen').style.display === 'flex' && ev.code !== 1000) {
+          if (!authMsg.textContent || authMsg.textContent.includes('Conectando')) {
+            authMsg.style.color = 'var(--danger)';
+            authMsg.textContent = 'Conexão encerrada pelo computador.';
+          }
+        }
+      };
+    }
+
+    function sendAuth() {
+      if (!ws || ws.readyState !== 1) {
+        showToast('Conexão não está pronta.', 'error', 2400);
+        return;
+      }
+      const password = document.getElementById('pwdInput').value;
+      lastEnteredPwd = password;
+      ws.send(JSON.stringify({ type: 'auth', password, device: navigator.platform || 'Celular' }));
+    }
+
+    function sendInput(payload) {
+      if (ws && ws.readyState === 1) {
+        ws.send(JSON.stringify({ type: 'input', payload }));
+      }
+    }
+
+    function endSession() {
+      closeActiveConnection();
+      resetZoom();
+      document.getElementById('appWrap').classList.remove('kbd-open');
+      document.getElementById('kbdBar').style.display = 'none';
+      document.getElementById('pcKbdPanel').style.display = 'none';
+      if (location.search) {
+        history.replaceState(null, '', location.pathname);
+      }
+      showHome();
+    }
+
+    /* ================= TOUCHPAD, CURSOR & ANYDESK ZOOM ================= */
+    const tp = document.getElementById('touchpadArea');
+    const videoArea = document.getElementById('videoArea');
+    const videoStage = document.getElementById('videoStage');
+    const videoEl = document.getElementById('remoteVideo');
+    const fallbackEl = document.getElementById('fallbackImg');
+    const zoomReticle = document.getElementById('zoomReticle');
+
+    let lastX = 0, lastY = 0, startTime = 0, moved = false, maxTouches = 0, tapZoneX = 0;
+    let cursorNormX = 0.5, cursorNormY = 0.5;
+    let zoomScale = 1, panX = 0, panY = 0;
+    let pinchStartDist = 0, pinchStartScale = 1;
+    let panLastX = 0, panLastY = 0;
+
+    const qualities = [
+      { id: 'speed', label: 'Velocidade' },
+      { id: 'balanced', label: 'Balanceado' },
+      { id: 'quality', label: 'Máxima' }
+    ];
+    let qIdx = 1;
+
+    function updateStatusBadge() {
+      const zoomPart = zoomScale > 1.02 ? ` • Zoom ${zoomScale.toFixed(1)}x` : '';
+      const qPart = ` • ${qualities[qIdx].label}`;
+      document.getElementById('statusText').textContent = `Conectado${zoomPart}${qPart}`;
+      const zBtn = document.getElementById('zoomResetBtn');
+      if (zBtn) zBtn.textContent = zoomScale > 1.02 ? `${zoomScale.toFixed(1)}x` : '1x';
+      zoomReticle.style.display = zoomScale > 1.02 ? 'block' : 'none';
+    }
+
+    function applyZoom() {
+      videoStage.style.transform = `translate(${panX}px, ${panY}px) scale(${zoomScale})`;
+      updateStatusBadge();
+    }
+
+    function updateZoomPanToCursor() {
+      if (zoomScale <= 1) {
+        panX = 0;
+        panY = 0;
+        applyZoom();
+        return;
+      }
+      const target = (videoEl.style.display !== 'none' && videoEl.videoWidth) ? videoEl : fallbackEl;
+      const rect = target.getBoundingClientRect();
+      // Base dimensions divided by zoomScale to avoid drift
+      const baseW = target.offsetWidth || (rect.width / zoomScale);
+      const baseH = target.offsetHeight || (rect.height / zoomScale);
+      panX = (0.5 - cursorNormX) * baseW * zoomScale;
+      panY = (0.5 - cursorNormY) * baseH * zoomScale;
+      applyZoom();
+    }
+
+    function adjustZoom(delta) {
+      zoomScale = Math.max(1, Math.min(3.5, zoomScale + delta));
+      if (zoomScale <= 1.02) {
+        resetZoom();
+        return;
+      }
+      updateZoomPanToCursor();
+    }
+
+    function resetZoom() {
+      zoomScale = 1;
+      panX = 0;
+      panY = 0;
+      applyZoom();
+    }
+
+    tp.addEventListener('touchstart', (e) => {
+      if (e.target.classList.contains('tp-btn')) return;
+      maxTouches = Math.max(maxTouches, e.touches.length);
+      lastX = e.touches[0].clientX;
+      lastY = e.touches[0].clientY;
+      tapZoneX = lastX;
+      startTime = Date.now();
+      moved = false;
+    });
+
+    tp.addEventListener('touchmove', (e) => {
+      if (e.target.classList.contains('tp-btn')) return;
+      e.preventDefault();
+      const x = e.touches[0].clientX;
+      const y = e.touches[0].clientY;
+      const dx = x - lastX;
+      const dy = y - lastY;
+      if (Math.abs(dx) > 2 || Math.abs(dy) > 2) moved = true;
+
+      if (e.touches.length === 1 && maxTouches === 1) {
+        const moveDx = dx * 1.8;
+        const moveDy = dy * 1.8;
+        sendInput({ cmd: 'move', dx: moveDx, dy: moveDy });
+        cursorNormX = Math.max(0, Math.min(1, cursorNormX + moveDx / (remoteScreenW || 1440)));
+        cursorNormY = Math.max(0, Math.min(1, cursorNormY + moveDy / (remoteScreenH || 900)));
+        updateZoomPanToCursor();
+      } else if (e.touches.length === 2) {
+        sendInput({ cmd: 'scroll', dy: Math.round(dy * 2) });
+      }
+      lastX = x;
+      lastY = y;
+    }, { passive: false });
+
+    tp.addEventListener('touchend', (e) => {
+      if (e.target.classList.contains('tp-btn')) return;
+      if (e.touches.length === 0) {
+        const dt = Date.now() - startTime;
+        if (!moved && dt < 250) {
+          if (maxTouches === 2) {
+            sendInput({ cmd: 'click', button: 'right' });
+          } else if (maxTouches === 1) {
+            const rect = tp.getBoundingClientRect();
+            const isRightZone = (tapZoneX - rect.left) > rect.width * 0.5;
+            sendInput({ cmd: 'click', button: isRightZone ? 'right' : 'left' });
+          }
+        } else if (moved && maxTouches === 3) {
+          sendInput({ cmd: 'key', code: 'mission_control' });
+        } else if (moved && maxTouches === 4) {
+          sendInput({ cmd: 'key', code: 'app_switch' });
+        }
+        maxTouches = 0;
+      }
+    });
+
+    // Pinch-to-zoom locked to cursor + pan fallback
+    videoArea.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 2) {
+        const dx = e.touches[0].clientX - e.touches[1].clientX;
+        const dy = e.touches[0].clientY - e.touches[1].clientY;
+        pinchStartDist = Math.hypot(dx, dy);
+        pinchStartScale = zoomScale;
+      } else if (e.touches.length === 1 && zoomScale > 1) {
+        panLastX = e.touches[0].clientX;
+        panLastY = e.touches[0].clientY;
+      }
+    }, { passive: true });
+
+    videoArea.addEventListener('touchmove', (e) => {
+      if (e.touches.length === 2) {
+        e.preventDefault();
+        const dx = e.touches[0].clientX - e.touches[1].clientX;
+        const dy = e.touches[0].clientY - e.touches[1].clientY;
+        const dist = Math.hypot(dx, dy);
+        if (pinchStartDist > 0) {
+          zoomScale = Math.max(1, Math.min(3.5, pinchStartScale * (dist / pinchStartDist)));
+          updateZoomPanToCursor();
+        }
+      } else if (e.touches.length === 1 && zoomScale > 1 && !touchMode) {
+        e.preventDefault();
+        panX += e.touches[0].clientX - panLastX;
+        panY += e.touches[0].clientY - panLastY;
+        panLastX = e.touches[0].clientX;
+        panLastY = e.touches[0].clientY;
+        applyZoom();
+      }
+    }, { passive: false });
+
+    function getNormalizedCoords(e) {
+      const target = (videoEl.style.display !== 'none' && videoEl.videoWidth) ? videoEl : fallbackEl;
+      const rect = target.getBoundingClientRect();
+      if (!rect.width || !rect.height) return null;
+      const nx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      const ny = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+      return { x: nx, y: ny };
+    }
+
+    videoArea.addEventListener('click', (e) => {
+      if (!touchMode || e.target.closest('#zoomControls')) return;
+      const pos = getNormalizedCoords(e);
+      if (!pos) return;
+      cursorNormX = pos.x;
+      cursorNormY = pos.y;
+      sendInput({ cmd: 'moveto', x: pos.x, y: pos.y });
+      setTimeout(() => sendInput({ cmd: 'click', button: 'left' }), 20);
+    });
+
+    videoArea.addEventListener('contextmenu', (e) => {
+      if (!touchMode || e.target.closest('#zoomControls')) return;
+      e.preventDefault();
+      const pos = getNormalizedCoords(e);
+      if (!pos) return;
+      cursorNormX = pos.x;
+      cursorNormY = pos.y;
+      sendInput({ cmd: 'moveto', x: pos.x, y: pos.y });
+      setTimeout(() => sendInput({ cmd: 'click', button: 'right' }), 20);
+    });
+
+    videoArea.addEventListener('wheel', (e) => {
+      if (!touchMode) return;
+      e.preventDefault();
+      sendInput({ cmd: 'scroll', dy: Math.round(-e.deltaY) });
+    }, { passive: false });
+
+    document.addEventListener('keydown', (e) => {
+      if (!touchMode || document.getElementById('appWrap').style.display !== 'flex') return;
+      if (document.getElementById('toolsModal').style.display === 'flex') return;
+      if (['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return;
+      if (e.key === 'Enter') sendInput({ cmd: 'key', code: 'enter' });
+      else if (e.key === 'Backspace') sendInput({ cmd: 'key', code: 'backspace' });
+      else if (e.key === 'Escape') sendInput({ cmd: 'key', code: 'esc' });
+      else if (e.key === 'Tab') { e.preventDefault(); sendInput({ cmd: 'key', code: 'tab' }); }
+      else if (e.key === 'ArrowUp') sendInput({ cmd: 'key', code: 'up' });
+      else if (e.key === 'ArrowDown') sendInput({ cmd: 'key', code: 'down' });
+      else if (e.key === 'ArrowLeft') sendInput({ cmd: 'key', code: 'left' });
+      else if (e.key === 'ArrowRight') sendInput({ cmd: 'key', code: 'right' });
+      else if (e.key.length === 1 && !e.ctrlKey && !e.metaKey) sendInput({ cmd: 'text', value: e.key });
+    });
+
+    /* ================= REMOTE ACTIONS ================= */
+    function forceVideo() {
+      hasWebRtcVideo = false;
+      if (ws && ws.readyState === 1) {
+        ws.send(JSON.stringify({ type: 'request_video' }));
+        showToast('Solicitando novo frame de vídeo...', 'info', 2000);
+      }
+    }
+
+    function cycleQuality() {
+      qIdx = (qIdx + 1) % qualities.length;
+      const q = qualities[qIdx];
+      updateStatusBadge();
+      if (ws && ws.readyState === 1) {
+        ws.send(JSON.stringify({ type: 'set_quality', preset: q.id }));
+      }
+      showToast(`⚡ Qualidade: ${q.label}`, 'info', 2000);
+    }
+
+    function toggleMode() {
+      touchMode = !touchMode;
+      document.getElementById('appWrap').classList.toggle('fullscreen-touch', touchMode);
+      showToast(touchMode ? '👆 Modo Toque Direto' : '🖱️ Modo Touchpad', 'info', 1800);
+    }
+
+    function toggleKeyboard() {
+      const bar = document.getElementById('kbdBar');
+      const pcPanel = document.getElementById('pcKbdPanel');
+      pcPanel.style.display = 'none';
+      const show = bar.style.display !== 'flex';
+      bar.style.display = show ? 'flex' : 'none';
+      document.getElementById('appWrap').classList.toggle('kbd-open', show);
+      if (show) document.getElementById('kbdInput').focus();
+    }
+
+    function togglePcKeyboard() {
+      const p = document.getElementById('pcKbdPanel');
+      const bar = document.getElementById('kbdBar');
+      bar.style.display = 'none';
+      const show = p.style.display !== 'flex';
+      p.style.display = show ? 'flex' : 'none';
+      document.getElementById('appWrap').classList.toggle('kbd-open', show);
+    }
+
+    const kbdInput = document.getElementById('kbdInput');
+    let prevKbdVal = '';
+    kbdInput.addEventListener('input', () => {
+      const val = kbdInput.value;
+      if (val.length > prevKbdVal.length && val.startsWith(prevKbdVal)) {
+        sendInput({ cmd: 'text', value: val.slice(prevKbdVal.length) });
+      } else if (val.length < prevKbdVal.length) {
+        const diff = prevKbdVal.length - val.length;
+        for (let i = 0; i < diff; i++) sendInput({ cmd: 'key', code: 'backspace' });
+      } else if (val !== prevKbdVal) {
+        for (let i = 0; i < prevKbdVal.length; i++) sendInput({ cmd: 'key', code: 'backspace' });
+        if (val) sendInput({ cmd: 'text', value: val });
+      }
+      prevKbdVal = val;
+    });
+    kbdInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        sendInput({ cmd: 'key', code: 'enter' });
+        kbdInput.value = '';
+        prevKbdVal = '';
+      }
+    });
+
+    /* ================= RADIAL MENU ================= */
+    const fabBtn = document.getElementById('fabBtn');
+    const radialMenu = document.getElementById('radialMenu');
+    const radialLabel = document.getElementById('radialLabel');
+    const radialItems = Array.from(document.querySelectorAll('.radial-item'));
+    let activeAction = null;
+    let radialIsOpen = false;
+    let touchUsedOnFab = false;
+
+    function openRadial() {
+      radialMenu.style.display = 'block';
+      fabBtn.classList.add('open');
+      const startAng = Math.PI;
+      const endAng = Math.PI * 0.5;
+      [1, 2].forEach((ring) => {
+        const ringItems = radialItems.filter((el) => Number(el.dataset.ring) === ring);
+        const radius = ring === 1 ? 82 : 148;
+        ringItems.forEach((el, i) => {
+          const ang = startAng - (i / (ringItems.length - 1)) * (startAng - endAng);
+          const tx = Math.round(Math.cos(ang) * radius);
+          const ty = Math.round(-Math.sin(ang) * radius);
+          el.style.setProperty('--tx', `${tx}px`);
+          el.style.setProperty('--ty', `${ty}px`);
+          el.style.transform = `translate(${tx}px, ${ty}px) scale(1)`;
+        });
+      });
+      requestAnimationFrame(() => radialMenu.classList.add('active'));
+    }
+
+    function closeRadial() {
+      radialIsOpen = false;
+      radialMenu.style.pointerEvents = 'none';
+      radialMenu.classList.remove('active');
+      fabBtn.classList.remove('open');
+      radialLabel.style.display = 'none';
+      radialItems.forEach((el) => el.classList.remove('hovered'));
+      setTimeout(() => {
+        if (!radialMenu.classList.contains('active')) radialMenu.style.display = 'none';
+      }, 130);
+    }
+
+    function runRadialAction(action) {
+      if (action === 'keyboard') toggleKeyboard();
+      else if (action === 'pckbd') togglePcKeyboard();
+      else if (action === 'tools') openTools('explore');
+      else if (action === 'mode') toggleMode();
+      else if (action === 'force') forceVideo();
+      else if (action === 'quality') cycleQuality();
+      else if (action === 'zoom') resetZoom();
+      else if (action === 'home') endSession();
+    }
+
+    fabBtn.addEventListener('click', () => {
+      if (touchUsedOnFab) {
+        touchUsedOnFab = false;
+        return;
+      }
+      if (radialIsOpen) {
+        closeRadial();
+      } else {
+        radialIsOpen = true;
+        openRadial();
+        radialMenu.style.pointerEvents = 'auto';
+      }
+    });
+
+    radialItems.forEach((el) => {
+      el.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const action = el.dataset.action;
+        closeRadial();
+        if (action && action !== 'cancel') runRadialAction(action);
+      });
+    });
+
+    fabBtn.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      touchUsedOnFab = true;
+      activeAction = 'cancel';
+      openRadial();
+    }, { passive: false });
+
+    fabBtn.addEventListener('touchmove', (e) => {
+      e.preventDefault();
+      const t = e.touches[0];
+      let best = null, bestDist = 44;
+      radialItems.forEach((el) => {
+        const r = el.getBoundingClientRect();
+        const cx = r.left + r.width / 2;
+        const cy = r.top + r.height / 2;
+        const d = Math.hypot(t.clientX - cx, t.clientY - cy);
+        el.classList.remove('hovered');
+        if (d < bestDist) { bestDist = d; best = el; }
+      });
+      if (best) {
+        best.classList.add('hovered');
+        activeAction = best.dataset.action;
+        radialLabel.textContent = best.dataset.label;
+        radialLabel.style.display = 'block';
+      } else {
+        activeAction = 'cancel';
+        radialLabel.style.display = 'none';
+      }
+    }, { passive: false });
+
+    fabBtn.addEventListener('touchend', (e) => {
+      e.preventDefault();
+      const chosen = activeAction;
+      closeRadial();
+      if (chosen && chosen !== 'cancel') runRadialAction(chosen);
+    });
+
+    /* ================= FILES & FOLDERS HUB ================= */
+    let currentBrowseDir = '';
+    let detectedHomeDir = '';
+    let navHistory = [];
+    let navIndex = -1;
+    let galleryMode = true;
+    let lastDirData = null;
+    let currentHubTab = 'explore';
+
+    function switchHubTab(tab, skipAutoLoad = false) {
+      currentHubTab = tab;
+      document.querySelectorAll('.dock-item').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.tab === tab);
+      });
+      document.getElementById('secExplore').classList.toggle('active', tab === 'explore');
+      document.getElementById('secSend').classList.toggle('active', tab === 'send');
+      document.getElementById('secClipboard').classList.toggle('active', tab === 'clipboard');
+      document.getElementById('secHistory').classList.toggle('active', tab === 'history');
+
+      const showStrip = tab === 'explore';
+      document.getElementById('quickDirsWrap').style.display = showStrip ? 'block' : 'none';
+      document.getElementById('quickDirsConnector').style.display = showStrip ? 'block' : 'none';
+
+      if (tab === 'clipboard') pullClipboard();
+      if (tab === 'history') loadHistory();
+      if (tab === 'explore' && !skipAutoLoad && !lastDirData) loadDir('', true);
+    }
+
+    async function openTools(tab = 'explore') {
+      document.getElementById('toolsModal').style.display = 'flex';
+      if (!tunnelResolvedOnce || !API_BASE) {
+        await resolveTunnel();
+      }
+      switchHubTab(tab, tab === 'explore');
+      if (tab === 'explore') {
+        await loadDir(currentBrowseDir || '', !currentBrowseDir);
+      }
+      updateHistoryBadge();
+    }
+
+    function closeTools() {
+      document.getElementById('toolsModal').style.display = 'none';
+      document.getElementById('previewPane').classList.remove('mobile-open');
+    }
+
+    function inferHomeDir(dirPath) {
+      if (!dirPath) return '';
+      const macMatch = dirPath.match(/^(\/Users\/[^/]+)/);
+      if (macMatch) return macMatch[1];
+      const linuxMatch = dirPath.match(/^(\/home\/[^/]+)/);
+      if (linuxMatch) return linuxMatch[1];
+      const winMatch = dirPath.match(/^([A-Za-z]:\\Users\\[^\\]+)/);
+      if (winMatch) return winMatch[1];
+      return dirPath;
+    }
+
+    function renderQuickDirs(data) {
+      const track = document.getElementById('quickDirsTrack');
+      let dirs = Array.isArray(data?.quickDirs) && data.quickDirs.length ? data.quickDirs : null;
+      if (!dirs) {
+        if (!detectedHomeDir && data?.currentDir) {
+          detectedHomeDir = inferHomeDir(data.currentDir);
+        }
+        const home = detectedHomeDir || '';
+        const sep = home.includes('\\') ? '\\' : '/';
+        const join = (sub) => (home ? `${home}${sep}${sub}` : '');
+        dirs = [
+          { label: 'Início', path: home, icon: '🏠' },
+          { label: 'Downloads', path: join('Downloads'), icon: '⬇️' },
+          { label: 'Documentos', path: join('Documents'), icon: '📄' },
+          { label: 'Desktop', path: join('Desktop'), icon: '🖥️' },
+          { label: 'Recebidos', path: home ? `${home}${sep}Downloads${sep}Arthur Remote` : '', icon: '📥' }
+        ];
+      }
+
+      track.innerHTML = dirs.map((d) => {
+        const icon = d.icon || '📁';
+        const isActive = currentBrowseDir && d.path && currentBrowseDir === d.path;
+        return `
+          <button type="button" class="qd-node ${isActive ? 'active' : ''}" data-path="${escapeHtml(d.path || '')}">
+            <span class="qd-dot">${escapeHtml(icon)}</span>
+            <span class="qd-label">${escapeHtml(d.label || d.name || 'Pasta')}</span>
+          </button>
+        `;
+      }).join('');
+
+      track.querySelectorAll('.qd-node').forEach((btn) => {
+        btn.addEventListener('click', () => loadDir(btn.dataset.path || '', true));
+      });
+    }
+
+    function toggleGalleryMode() {
+      galleryMode = !galleryMode;
+      document.getElementById('viewModeBtn').textContent = galleryMode ? '☰ Lista' : '▦ Galeria';
+      if (lastDirData) renderDirItems(lastDirData);
+    }
+
+    function navBack() {
+      if (navIndex > 0) {
+        navIndex--;
+        loadDir(navHistory[navIndex], false);
+      }
+    }
+
+    function navForward() {
+      if (navIndex < navHistory.length - 1) {
+        navIndex++;
+        loadDir(navHistory[navIndex], false);
+      }
+    }
+
+    function renderDirItems(data) {
+      const container = document.getElementById('filesList');
+      const imgExts = ['.png', '.jpg', '.jpeg', '.gif', '.webp', '.svg'];
+      const items = Array.isArray(data.items) ? data.items : [];
+
+      if (galleryMode) {
+        const tiles = items.map((f) => {
+          const safeName = escapeHtml(f.name);
+          const safePath = escapeHtml(f.path);
+          const safeExt = escapeHtml((f.ext || '').toLowerCase());
+          if (f.isDir) {
+            return `<div class="file-tile" data-dir="${safePath}"><div class="file-thumb">📁</div><div class="file-name">${safeName}</div></div>`;
+          }
+          const thumb = imgExts.includes((f.ext || '').toLowerCase())
+            ? `<img class="file-thumb" loading="lazy" alt="" src="${apiUrl('/thumb?path=' + encodeURIComponent(f.path))}" />`
+            : `<div class="file-thumb">${['.mp4', '.mov', '.webm'].includes((f.ext || '').toLowerCase()) ? '🎬' : ['.mp3', '.wav', '.m4a', '.ogg'].includes((f.ext || '').toLowerCase()) ? '🎵' : f.ext === '.pdf' ? '📕' : '📄'}</div>`;
+          return `<div class="file-tile" data-file="${safePath}" data-ext="${safeExt}" data-name="${safeName}">${thumb}<div class="file-name">${safeName}</div></div>`;
+        }).join('');
+        container.innerHTML = `<div class="file-grid">${tiles || '<div class="empty-state" style="grid-column:1/-1;">Pasta vazia.</div>'}</div>`;
+      } else {
+        let html = '';
+        if (data.parentDir && data.parentDir !== data.currentDir) {
+          html += `<div class="file-row" data-dir="${escapeHtml(data.parentDir)}"><div class="file-row-left"><span>⬆️</span><span class="file-row-name">.. (Voltar)</span></div></div>`;
+        }
+        html += items.map((f) => {
+          const safeName = escapeHtml(f.name);
+          const safePath = escapeHtml(f.path);
+          const safeExt = escapeHtml((f.ext || '').toLowerCase());
+          if (f.isDir) {
+            return `<div class="file-row" data-dir="${safePath}"><div class="file-row-left"><span>📁</span><span class="file-row-name">${safeName}</span></div><span style="color:var(--muted);font-weight:700;">›</span></div>`;
+          }
+          const dlHref = apiUrl('/download?path=' + encodeURIComponent(f.path));
+          return `
+            <div class="file-row" data-file="${safePath}" data-ext="${safeExt}" data-name="${safeName}">
+              <div class="file-row-left"><span>📄</span><span class="file-row-name">${safeName}</span></div>
+              <div class="file-row-meta">
+                <span>${formatBytes(f.size)}</span>
+                <a class="dl-pill" href="${dlHref}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Baixar</a>
+              </div>
+            </div>
+          `;
+        }).join('');
+        container.innerHTML = html || '<div class="empty-state">Pasta vazia.</div>';
+      }
+
+      container.querySelectorAll('[data-dir]').forEach((el) => {
+        el.addEventListener('click', () => loadDir(el.dataset.dir, true));
+      });
+      container.querySelectorAll('[data-file]').forEach((el) => {
+        el.addEventListener('click', () => previewFile(el.dataset.file, el.dataset.ext, el.dataset.name));
+      });
+    }
+
+    async function loadDir(dirPath = '', pushHistory = true) {
+      const container = document.getElementById('filesList');
+      container.innerHTML = '<div class="empty-state">Carregando arquivos...</div>';
+      try {
+        const res = await fetchWithTimeout(apiUrl('/files' + (dirPath ? `?dir=${encodeURIComponent(dirPath)}` : '')), {}, 8000);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        currentBrowseDir = data.currentDir || dirPath;
+        lastDirData = data;
+        if (pushHistory) {
+          navHistory = navHistory.slice(0, navIndex + 1);
+          navHistory.push(currentBrowseDir);
+          navIndex = navHistory.length - 1;
+        }
+        document.getElementById('currentDirLabel').textContent = currentBrowseDir || '~';
+        renderQuickDirs(data);
+        renderDirItems(data);
+      } catch {
+        container.innerHTML = '<div class="empty-state">Erro ao listar arquivos. Verifique se o túnel está online.</div>';
+      }
+    }
+
+    function closePreview() {
+      const pane = document.getElementById('previewPane');
+      pane.classList.remove('has-preview', 'mobile-open');
+      pane.innerHTML = '<div><div style="font-size:28px;margin-bottom:8px;">👁️</div><div style="font-weight:700;color:var(--ink);margin-bottom:4px;">Quick Look</div><div>Selecione um arquivo para visualizar ou baixar</div></div>';
+    }
+
+    async function previewFile(filePath, ext, name) {
+      const pane = document.getElementById('previewPane');
+      pane.classList.add('has-preview', 'mobile-open');
+      const url = apiUrl(`/preview?path=${encodeURIComponent(filePath)}`);
+      const dlUrl = apiUrl(`/download?path=${encodeURIComponent(filePath)}`);
+      const safeName = escapeHtml(name);
+      const header = `
+        <div style="width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+          <span style="font-size:12px;font-weight:700;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${safeName}</span>
+          <button type="button" class="circle-btn danger" style="width:30px;height:30px;font-size:13px;" onclick="closePreview()">✕</button>
+        </div>
+      `;
+      const footer = `
+        <a href="${dlUrl}" target="_blank" rel="noopener" class="btn-dark" style="margin-top:12px;padding:10px 18px;font-size:13px;text-decoration:none;">⬇️ Baixar Arquivo</a>
+      `;
+
+      if (['.png', '.jpg', '.jpeg', '.gif', '.webp', '.svg'].includes(ext)) {
+        pane.innerHTML = `${header}<img src="${url}" alt="${safeName}" style="max-width:100%;max-height:42dvh;border-radius:14px;background:var(--surface);" />${footer}`;
+      } else if (['.mp4', '.webm', '.mov'].includes(ext)) {
+        pane.innerHTML = `${header}<video src="${url}" controls playsinline style="max-width:100%;max-height:42dvh;border-radius:14px;background:#000;"></video>${footer}`;
+      } else if (['.mp3', '.wav', '.m4a', '.ogg'].includes(ext)) {
+        pane.innerHTML = `${header}<audio src="${url}" controls style="width:100%;margin:10px 0;"></audio>${footer}`;
+      } else if (ext === '.pdf') {
+        pane.innerHTML = `${header}<iframe src="${url}" style="width:100%;height:42dvh;border:1px solid var(--border);border-radius:12px;"></iframe>${footer}`;
+      } else if (['.txt', '.md', '.json', '.js', '.ts', '.html', '.css', '.py', '.swift', '.log'].includes(ext)) {
+        pane.innerHTML = `${header}<div style="font-size:12px;color:var(--muted);">Carregando texto...</div>`;
+        try {
+          const txt = await (await fetch(url)).text();
+          pane.innerHTML = `${header}<pre style="text-align:left;width:100%;margin:0;padding:10px;border-radius:12px;background:var(--card);border:1px solid var(--border);white-space:pre-wrap;word-break:break-word;color:var(--ink);font-size:11px;max-height:40dvh;overflow:auto;">${escapeHtml(txt.slice(0, 8000))}</pre>${footer}`;
+        } catch {
+          pane.innerHTML = `${header}<div style="color:var(--danger);font-size:12px;">Não foi possível carregar a prévia.</div>${footer}`;
+        }
+      } else {
+        pane.innerHTML = `${header}<div style="font-size:40px;margin:12px 0;">📄</div><div style="font-weight:700;color:var(--ink);">${safeName}</div>${footer}`;
+      }
+    }
+
+    /* ================= UPLOAD WITH REAL XHR PROGRESS ================= */
+    function uploadSingleFile(file, barFill, pctLabel) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Falha ao ler arquivo'));
+        reader.onprogress = (ev) => {
+          if (ev.lengthComputable) {
+            const pct = Math.round((ev.loaded / ev.total) * 20);
+            barFill.style.width = `${pct}%`;
+            pctLabel.textContent = `${pct}%`;
+          }
+        };
+        reader.onload = () => {
+          const xhr = new XMLHttpRequest();
+          xhr.open('POST', apiUrl('/upload'), true);
+          xhr.setRequestHeader('Content-Type', 'application/json');
+          xhr.upload.onprogress = (ev) => {
+            if (ev.lengthComputable) {
+              const pct = 20 + Math.round((ev.loaded / ev.total) * 80);
+              barFill.style.width = `${pct}%`;
+              pctLabel.textContent = `${pct}%`;
+            }
+          };
+          xhr.onload = () => {
+            if (xhr.status >= 200 && xhr.status < 300) {
+              barFill.style.width = '100%';
+              barFill.classList.add('done');
+              pctLabel.textContent = 'Concluído';
+              resolve();
+            } else {
+              barFill.classList.add('err');
+              pctLabel.textContent = 'Erro';
+              reject(new Error('HTTP ' + xhr.status));
+            }
+          };
+          xhr.onerror = () => {
+            barFill.classList.add('err');
+            pctLabel.textContent = 'Falha';
+            reject(new Error('Rede'));
+          };
+          xhr.send(JSON.stringify({ name: file.name, data: reader.result }));
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function uploadFile() {
+      const input = document.getElementById('fileUploadInput');
+      const files = Array.from(input.files || []);
+      if (!files.length) return;
+      const listEl = document.getElementById('uploadProgressList');
+      const sendBadge = document.getElementById('sendBadge');
+      sendBadge.textContent = String(files.length);
+      sendBadge.classList.add('show');
+
+      let okCount = 0;
+      for (const file of files) {
+        const item = document.createElement('div');
+        item.className = 'up-item';
+        item.innerHTML = `
+          <div class="up-item-top">
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(file.name)}</span>
+            <span class="up-pct" style="color:var(--muted);flex-shrink:0;">0%</span>
+          </div>
+          <div class="up-bar"><div class="up-bar-fill"></div></div>
+        `;
+        listEl.prepend(item);
+        const fill = item.querySelector('.up-bar-fill');
+        const pct = item.querySelector('.up-pct');
+        try {
+          await uploadSingleFile(file, fill, pct);
+          okCount++;
+        } catch {}
+      }
+
+      input.value = '';
+      sendBadge.classList.remove('show');
+      if (okCount === files.length) {
+        showToast(`${okCount} arquivo(s) enviado(s) para o PC!`, 'success', 3200);
+      } else {
+        showToast(`${okCount} de ${files.length} enviados.`, 'error', 3600);
+      }
+      updateHistoryBadge();
+    }
+
+    /* ================= CLIPBOARD ================= */
+    function pullClipboard() {
+      if (ws && ws.readyState === 1) {
+        ws.send(JSON.stringify({ type: 'clipboard_get' }));
+      }
+    }
+
+    function pushClipboard() {
+      const text = document.getElementById('clipBox').value;
+      if (ws && ws.readyState === 1) {
+        ws.send(JSON.stringify({ type: 'clipboard_set', text }));
+        showToast('Texto enviado para o PC!', 'success', 2200);
+      } else {
+        showToast('Conecte ao PC primeiro para enviar o clipboard.', 'error', 2600);
+      }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && navigator.clipboard && navigator.clipboard.readText && ws && ws.readyState === 1) {
+        navigator.clipboard.readText().then((txt) => {
+          if (txt) ws.send(JSON.stringify({ type: 'clipboard_set', text: txt }));
+        }).catch(() => {});
+      }
+    });
+
+    /* ================= HISTORY ================= */
+    async function updateHistoryBadge() {
+      try {
+        const res = await fetchWithTimeout(apiUrl('/history'), {}, 4000);
+        if (!res.ok) return;
+        const list = await res.json();
+        const badge = document.getElementById('histBadge');
+        if (Array.isArray(list) && list.length > 0) {
+          badge.textContent = String(list.length);
+          badge.classList.add('show');
+        } else {
+          badge.classList.remove('show');
+        }
+      } catch {}
+    }
+
+    async function loadHistory() {
+      const el = document.getElementById('historyPane');
+      try {
+        const res = await fetchWithTimeout(apiUrl('/history'), {}, 6000);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const list = await res.json();
+        const badge = document.getElementById('histBadge');
+        if (Array.isArray(list) && list.length) {
+          badge.textContent = String(list.length);
+          badge.classList.add('show');
+          el.innerHTML = list.map((h) => {
+            const dirBadge = h.direction === 'pc_to_mobile'
+              ? '<span class="badge-lime">PC → Cel</span>'
+              : '<span class="badge-dark">Cel → PC</span>';
+            const dlHref = apiUrl('/download?path=' + encodeURIComponent(h.path));
+            return `
+              <div class="hist-row">
+                <div style="min-width:0;flex:1;">
+                  <div style="display:flex;align-items:center;gap:7px;margin-bottom:3px;">
+                    ${dirBadge}
+                    <span style="font-size:11px;color:var(--muted);">${escapeHtml(h.at || '')}</span>
+                  </div>
+                  <div style="font-weight:700;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(h.name)}</div>
+                </div>
+                <a class="dl-pill" href="${dlHref}" target="_blank" rel="noopener">Baixar</a>
+              </div>
+            `;
+          }).join('');
+        } else {
+          badge.classList.remove('show');
+          el.innerHTML = '<div class="empty-state">Nenhuma transferência registrada ainda.</div>';
+        }
+      } catch {
+        el.innerHTML = '<div class="empty-state">Erro ao carregar histórico.</div>';
+      }
+    }
+
+    /* ================= BOOTSTRAP ================= */
+    (async function boot() {
+      showHome();
+      await resolveTunnel();
+      if (initialCode || initialToken) {
+        connectToMachine(initialCode, initialToken);
+      }
+    })();
   </script>
 </body>
 </html>
